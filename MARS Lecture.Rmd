@@ -302,7 +302,7 @@ test <- weather[-training_idx, ]
 poly_model <- lm(Temp ~ DayIndex + I(DayIndex^2), data = train)
 mars_model <- earth(Temp ~ DayIndex, data = train)
 
-plot(weather$DayIndex, weather$Temp, pch = 19, xlab = "Day", ylab = "Temperature (°F)", main = "Polynomial Regression vs MARS")
+plot(weather$DayIndex, weather$Temp, pch = 19, xlab = "Day", ylab = "Temperature (F)", main = "Polynomial Regression vs MARS")
 
 lines(train$DayIndex, fitted(poly_model), col = "blue", lwd = 3)
 lines(train$DayIndex, fitted(mars_model), col = "red", lwd = 3)
@@ -504,42 +504,189 @@ $$
   \item $C(M) = M + dK$ is the effective number of parameters.
 \end{itemize}
 
+
+
+
+## How GCV finds the optimal model size
+
+```{r gcv_optimal_size, echo =TRUE, eval=FALSE}
+n <- nrow(good$bx)
+
+rss <- good$rss.per.subset / n
+gcv <- good$gcv.per.subset
+
+k = seq_along(gcv) # vector of 1 to len(gcv)
+i = 1:length(k)
+best <- which.min(gcv)
+
+plot(k[i], rss[i], type = "b", col = "blue", lwd = 2,
+     ylim = range(c(0, 200), finite = TRUE),
+     xlab = "Number of Model Terms",
+     ylab = "Error",
+     main = "Training Error vs GCV")
+
+lines(k, gcv, type = "b", col = "red", lwd = 2)
+abline(v = best, col = "darkgreen", lty = 2)
+
+legend("topright",
+       legend = c("RSS / n", "GCV", "Optimal Model"),
+       col = c("blue", "red", "darkgreen"),
+       lty = c(1, 1, 2))
+```
+
+## How GCV finds the optimal model size: Output
+
+```{r gcv_optimal_size-plot, ref.label="gcv_optimal_size", echo=FALSE, message=FALSE, warning=FALSE, fig.width=9, fig.height=5, out.width="100%"}
+```
+
+
+
 ## GCV versus K-Fold Cross-Validation
 
-Explain how they differ and why MARS defaults to GCV
+
+Both methods aim to estimate prediction error on unseen data.
+$$
+\renewcommand{\arraystretch}{1.4}
+\begin{array}{|c|c|}
+\hline
+\textbf{K-Fold Cross-Validation} & \textbf{Generalized Cross-Validation} \\
+\hline
+\text{Partitions data into } K \text{ folds} & \text{Uses the entire training dataset} \\
+\text{Repeatedly refits the model} & \text{Uses a closed-form expression} \\
+\text{Measures held-out prediction error} & \text{Approximates prediction error} \\
+\text{No explicit complexity penalty} & \text{Penalizes complexity through } C(M) \\
+\text{More computationally expensive} & \text{More computationally efficient} \\
+\hline
+\end{array}
+$$
+
+**Why does MARS default to GCV?**
+\begin{itemize}
+ \item Avoids repeating training cycles
+ \item Penalizes complexity introduced by basis functions and knots
+ \item Efficiently selects the optimal model size
+\end{itemize}
 
 ## MARS with Multiple Predictors
 
-Introduce MARS equation with basic functions
+We now introduce Solar.R (Solar radiation in watts per square meter) and Wind Speed as predictors. 
+  
+```{r multiple_predictors, echo =TRUE, eval=TRUE}
+  
+colSums(is.na(weather[, c("Temp", "DayIndex", "Solar.R", "Wind")]))
+weather_multi <- na.omit(
+  weather[, c("Temp", "DayIndex", "Solar.R", "Wind")]
+)
+mars_multi <- earth(Temp ~ DayIndex + Solar.R + Wind , data = weather_multi)
+
+coef(mars_multi)
+
+```
+
+
+Our fitted addictive model is: \[
+\hat y=\beta_{intercept}+f_{DayIndex}(x_1)+f_{Solar.R}(x_2)+f_{Wind}(x_3)
+\]
+
+Where *Day Index* has 8 hinge functons, Solar.R, Wind, and the intercept have 1 hinge function. 
+
+**Key Observation:** MARS automatically determines how many hinge functions each predictor needs
 
 ## Modeling Interactions
 
-Show how 2 hinge functions can multiply together and allow for model interaction
+An interaction happens when the effect of one predictor on the response depends on the value of another predictor.
+MARS models interactions by multiplying hinge functions from different predictors.
 
+Example: \[
+B_m(\mathbf{x})=(x_1-t_1)_+(x_2-t_2)_+
+\]
+
+```{r multiple_pred_interactions, echo = TRUE, eval = TRUE}
+mars_interaction <- earth(Temp ~ DayIndex + Solar.R + Wind, 
+                          data = weather_multi,
+                          degree = 2)
+coef(mars_interaction)
+
+```
+**Key Observation:** Setting `degree = 2` allows MARS to model joint relationships between predictors rather than
+purely addictive models.
+
+
+## Time Complexity of MARS
+
+Let $n$ be the number of observations, $p$ be the number of predictors,
+and $M$ maximum number of basis functions. 
+
+No interactions: $O(Mnp)$
+Interactions: $O(M^{2}np)$
+
+\begin{itemize}
+\item Forward Selection: Cost increases as more predictors *p* and interactions *M*
+are introduced
+\item Backward Pruning: Canditae search remains at $O(M^2)$ since it operates on
+existing basis functions
+\end{itemize}
 
 ## Our Real World Dataset
 
-introduce dataset source, etc 
+We introduce USDA Tree Dataset
+
+The dataset was constructed by combing five datasets including `VA_PLOT.csv`, `VA_COND.csv` and `VA_TREE.csv`
+
+Observations: Individual trees
+Response: Tree height
+Tree characteristics, forest conditions, and geographic characteristics
+
+**Objective:** We use MARS to select candidate predictors and their hinge functions
 
 ## Research Question 
 
-Research question
+Can MARS accurately predict tree height using tree and environmental characteristics while capturing nonlinear relationships and interactions?
 
 ## Data Preparation
 
-Response, predictors, clean
+```{r}
+library(earth)
+library(dplyr)
+
+fia <- read.csv("./Data/fia_model.csv")
+```
+
+\begin{itemize}
+\item 
+\end{itemize}
 
 ## Exploratory Data Analysis
 
-EDA visuals
+Create a pair scatterplot of distributions to show evidence of non-linearity within the variables
 
 ## Train/Test Strategy
+
+```{r}
+#seed(4654)
+idx   <- sample(nrow(fia), 0.8 * nrow(fia))
+train <- fia[idx, ]
+test  <- fia[-idx, ]
+
+```
 
 show splits and strategy
 
 ## MARS Implementation
 
-Show implementation with code
+```{r}
+mars_gcv <- earth(
+  tree_height ~ .,
+  data    = train,
+  degree  = 1,          # allow 2-way interactions
+  pmethod = "backward", # prune by GCV (default)
+  penalty = 3,          # GCV knot penalty d; earth uses 3 when degree > 1
+  nk      = 50          # max terms in forward pass before pruning
+)
+
+summary(mars_gcv)
+
+```
 
 ## MARS Results
 
