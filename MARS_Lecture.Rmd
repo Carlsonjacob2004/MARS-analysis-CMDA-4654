@@ -42,8 +42,8 @@ We will use the simple R "volcano" dataset and look at 20 elevation measurements
 
 Variables:
 
-**X**: Grid position along mountain
-**Y**: Elevation in meters
+\textbf{X}: Grid position along mountain \\
+\textbf{Y}: Elevation in meters
 
 The goal is to predict elevation using the grid position
 
@@ -89,8 +89,8 @@ $$
 Where:
 
 - $\hat{y}$ = Predicted Elevation
-- $\hat{beta_0}$ = Estimated Intercept
-- $\hat{beta_1}$ = Estimated Slope
+- $\hat{\beta}_0$ = Estimated Intercept
+- $\hat{\beta}_1$ = Estimated Slope
 - $x$ = Grid Position
 
 
@@ -99,7 +99,7 @@ Where:
 ```{r, echo=FALSE, out.width = "50%", fig.align="center"}
 library(ggplot2)
 df <- data.frame(x, y)
-fit <- lm(y ~ x, data = df_half)
+fit <- lm(y ~ x, data = df)
 # ggplot
 ggplot(df, aes(x = x, y = y)) +
   geom_point(size = 2, shape = 19) +
@@ -127,7 +127,7 @@ It's clear that a straight line is not the best possible fit for this data
 
 - Elevation initially increases, peaks, then decreases sharply
 - Linear regression only estimates one slope for this relationship
-- Both trends get cancelled out, leaving us with a single horizontal line
+- Both trends get cancelled out, leaving a single line that misses both the rise and the fall
 
 **Conclusion:** We need a technique or quadratic terms to account for the curvature
 
@@ -177,6 +177,7 @@ Argument & Default & Effect \\
 \small
 \textbf{Install:} \texttt{install.packages("earth")} \quad
 \textbf{Dependencies:} \texttt{earth} $\rightarrow$ \texttt{Formula}, \texttt{plotmo} $\rightarrow$ \texttt{plotrix}
+
 \scriptsize Source: `earth` documentation (Milborrow, 2026). \normalsize
 
 ## What is a Knot?
@@ -615,9 +616,8 @@ No interactions: $O(Mnp)$
 Interactions: $O(M^{2}np)$
 
 \begin{itemize}
-\item Forward Selection: Cost increases as more predictors $p$ and interactions $M$
-\item Backward Pruning: Canditae search remains at $O(M^2)$ since it operates on
-existing basis functions
+\item Forward Selection: Cost increases as more predictors $p$ and interactions $M$ are introduced
+\item Backward Pruning: Candidate search remains at $O(M^2)$ since it operates on
 \end{itemize}
 
 ## Our Real World Dataset
@@ -630,7 +630,7 @@ The dataset was constructed by combing five datasets including `VA_PLOT.csv`, `V
 - **Response:** Tree height
 - **Predictors:** 25 tree characteristics, forest conditions, and geographic characteristics
 
-**Objective:** We use MARS to select candidate predictors and their 'earth' documentationctions
+**Objective:** We use MARS to select candidate predictors and their 'earth' documentations
 
 ## Our Real World Dataset (Cont.)
 ```{r, echo = FALSE}
