@@ -42,8 +42,8 @@ We will use the simple R "volcano" dataset and look at 20 elevation measurements
 
 Variables:
 
-**X**: Grid position along mountain
-**Y**: Elevation in meters
+\textbf{X}: Grid position along mountain \\
+\textbf{Y}: Elevation in meters
 
 The goal is to predict elevation using the grid position
 
@@ -89,8 +89,8 @@ $$
 Where:
 
 - $\hat{y}$ = Predicted Elevation
-- $\hat{beta_0}$ = Estimated Intercept
-- $\hat{beta_1}$ = Estimated Slope
+- $\hat{\beta}_0$ = Estimated Intercept
+- $\hat{\beta}_1$ = Estimated Slope
 - $x$ = Grid Position
 
 
@@ -99,7 +99,7 @@ Where:
 ```{r, echo=FALSE, out.width = "50%", fig.align="center"}
 library(ggplot2)
 df <- data.frame(x, y)
-fit <- lm(y ~ x, data = df_half)
+fit <- lm(y ~ x, data = df)
 # ggplot
 ggplot(df, aes(x = x, y = y)) +
   geom_point(size = 2, shape = 19) +
@@ -127,7 +127,7 @@ It's clear that a straight line is not the best possible fit for this data
 
 - Elevation initially increases, peaks, then decreases sharply
 - Linear regression only estimates one slope for this relationship
-- Both trends get cancelled out, leaving us with a single horizontal line
+- Both trends get cancelled out, leaving a single line that misses both the rise and the fall
 
 **Conclusion:** We need a technique or quadratic terms to account for the curvature
 
@@ -177,6 +177,7 @@ Argument & Default & Effect \\
 \small
 \textbf{Install:} \texttt{install.packages("earth")} \quad
 \textbf{Dependencies:} \texttt{earth} $\rightarrow$ \texttt{Formula}, \texttt{plotmo} $\rightarrow$ \texttt{plotrix}
+
 \scriptsize Source: `earth` documentation (Milborrow, 2026). \normalsize
 
 ## What is a Knot?
@@ -615,9 +616,8 @@ No interactions: $O(Mnp)$
 Interactions: $O(M^{2}np)$
 
 \begin{itemize}
-\item Forward Selection: Cost increases as more predictors $p$ and interactions $M$
-\item Backward Pruning: Canditae search remains at $O(M^2)$ since it operates on
-existing basis functions
+\item Forward Selection: Cost increases as more predictors $p$ and interactions $M$ are introduced
+\item Backward Pruning: Candidate search remains at $O(M^2)$ since it operates on
 \end{itemize}
 
 ## Our Real World Dataset
@@ -630,7 +630,10 @@ The dataset was constructed by combing five datasets including `VA_PLOT.csv`, `V
 - **Response:** Tree height
 - **Predictors:** 25 tree characteristics, forest conditions, and geographic characteristics
 
-**Objective:** We use MARS to select candidate predictors and their 'earth' documentationctions
+<<<<<<< HEAD
+**Objective:** Can MARS accurately predict tree height using tree and environmental characteristics while capturing nonlinear relationships or interactions?
+=======
+**Objective:** We use MARS to select candidate predictors and their 'earth' documentations
 
 ## Our Real World Dataset (Cont.)
 ```{r, echo = FALSE}
@@ -660,18 +663,91 @@ fia <- read.csv("./Data/fia_model.csv")
 ```
 
 \scriptsize Source: USDA Forest Service, FIA DataMart (2026); variable codes from the FIADB User Guide v9.4. Data: https://drive.google.com/file/d/1MkaMlEZeu3SuiG6SBefnijzScbIKsDyD/view \normalsize
+>>>>>>> 2f4d0d7b25df76dd9f8c6a899e2b4bd613121302
 
-## Research Question 
 
-Can MARS accurately predict tree height using tree and environmental characteristics while capturing nonlinear relationships and interactions?
+## Data Dictionary
 
-## Data Preparation
+2 tables: One that is linear vs. non-linear, and one that is categorical vs. numeric
 
+<<<<<<< HEAD
+
+## EDA
+
+**Question:** Why is MARS an appropiate model for this dataset?
+
+```{r, include=FALSE}
+library(earth)
+=======
 ```{r, echo = FALSE, message = FALSE, warning = FALSE}
+>>>>>>> 2f4d0d7b25df76dd9f8c6a899e2b4bd613121302
 library(dplyr)
 fia <- read.csv("./Data/fia_model.csv")
+
+fia_num = fia %>% select(where(is.numeric))
+
+predictors <- setdiff(names(fia_num), "tree_height")
+
 ```
 
+<<<<<<< HEAD
+```{r, include=FALSE}
+# Do a comparison plot of all 19 numerical predictors with the response
+
+par(mfrow = c(5, 5), mar = c(3, 3, 2, 1))
+
+for (x in predictors) {
+  plot(fia_num[[x]], fia_num$tree_height,
+       main = x,
+       xlab = x,
+       ylab = "Tree Height",
+       pch = 19,
+       cex = 0.2,
+       col = rgb(0, 0, 0, 0.05))
+  lines(lowess(fia_num[[x]], fia_num$tree_height),
+        col = "red", lwd = 2)
+}
+
+par(mfrow = c(1, 1))
+
+```
+
+```{r, echo=FALSE, warning=FALSE, message=FALSE, fig.width=10, fig.height=5}
+
+library(ggplot2)
+library(patchwork)
+
+# Showcase the graphs that are non-linear using patchwork
+
+non_linear = c("diameter","age","live_basal_area", "latitude","longitude","year_measured")
+
+
+plots = lapply(non_linear, function(x) {
+  ggplot(fia, aes(x = .data[[x]], y = tree_height)) + 
+    geom_point(alpha = 0.05, size = 0.3) +
+    geom_smooth(method = "gam",
+            formula = y ~ s(x, bs = "cs"),
+            color = "red", se = FALSE)
+    #geom_smooth(method = "lm", color = "blue", se = FALSE) + 
+    #labs(title = x,
+    #     x = x,
+    #     y = "Tree Height")
+   
+})
+# array of ggplots
+
+wrap_plots(plots, ncol = 3) +
+  plot_annotation(
+    title = "Non-Linear relationships"
+  ) & theme_bw()
+
+```
+\begin{itemize}
+\item Several predictors show non-linear relationships with tree height
+\item MARS accommodates changing slopes through adaptive knot selection.
+
+\end{itemize}
+=======
 ## Variable Types
 
 ```{r, echo = FALSE}
@@ -697,12 +773,7 @@ var_types_right <- data.frame(
 
 knitr::kables(list(knitr::kable(var_types_left), knitr::kable(var_types_right)))
 ```
-
-## Exploratory Data Analysis
-
-Create a pair scatterplot of distributions to show evidence of non-linearity within the variables
-
-## MARS Implementation
+>>>>>>> 2f4d0d7b25df76dd9f8c6a899e2b4bd613121302
 
 ```{r, echo = FALSE}
 set.seed(4654)
@@ -711,22 +782,130 @@ train <- fia[idx, ]
 test  <- fia[-idx, ]
 ```
 
+## MARS Implementation
+
+Fit two MARS models: One with GCV and one with K-Fold pruning
+
+```{r, echo=FALSE, message=FALSE, include=FALSE, eval=FALSE}
+
+# TRAINING: SHOULD NOT BE RUN, It is cached in the .rds models
+
+set.seed(4654)
+
 ```{r}
 mars_gcv <- earth(
-  tree_height ~ .,
-  data    = train,
-  degree  = 1,          # allow 2-way interactions
-  pmethod = "backward", # prune by GCV (default)
-  penalty = 3,          # GCV knot penalty d; earth uses 3 when degree > 1
-  nk      = 50          # max terms in forward pass before pruning
+  tree_height ~ . - PLT_CN,
+  data = train,
+  degree = 1,
+  pmethod = "backward",
+  penalty = 3,
+  nk = 50,
+  fast.k = 0,
+  thresh = 0.0001,
+  trace = 2
 )
 
-summary(mars_gcv)
+mars_kfold <- earth(
+  tree_height ~ . - PLT_CN,
+  data = train,
+  degree = 1,
+  pmethod = "cv",
+  nfold = 3,
+  penalty = 3,
+  nk = 50,
+  fast.k = 0,
+  thresh = 0.0001,
+  trace = 2
+)
+```
+
+
+
+```{r, echo=FALSE, message=FALSE, include=FALSE, eval=FALSE}
+
+saveRDS(mars_gcv, "mars_gcv.rds")
+saveRDS(mars_kfold, "mars_kfold.rds")
+
+```
+
+```{r, echo=TRUE, include=FALSE}
+mars_gcv <- readRDS("mars_gcv.rds")
+mars_kfold <- readRDS("mars_kfold.rds")
 ```
 
 ## MARS Results
 
 Show the selected knots, important variables, fitted relationships, and domain specific interpretation
+
+```{r, echo=FALSE, fig.width=9, fig.height=3.5}
+par(mfrow = c(1, 2))
+
+plot(mars_gcv, which = 1)
+plot(mars_kfold, which = 1)
+
+par(mfrow = c(1, 1))
+
+```
+
+```{r, include=FALSE}
+baseline <- lm(tree_height ~ ., data = train)
+
+pred_gcv <- predict(mars_gcv, newdata = test)
+pred_kfold <- predict(mars_kfold, newdata = test)
+pred_lm <- predict(baseline, newdata = test)
+
+actual <- test$tree_height
+
+rmse <- function(y, pred) {
+  sqrt(mean((y - pred)^2))
+}
+
+mae <- function(y, pred) {
+  mean(abs(y - pred))
+}
+
+rsq <- function(y, pred) {
+  1 - sum((y - pred)^2) / sum((y - mean(y))^2)
+}
+```
+
+
+```{r, echo=TRUE}
+# Results table
+results <- data.frame(
+  Model = c("Linear Regression", "MARS GCV", "MARS K-Fold"),
+
+  RMSE = c(
+    rmse(actual, pred_lm),
+    rmse(actual, pred_gcv),
+    rmse(actual, pred_kfold)
+  ),
+
+  MAE = c(
+    mae(actual, pred_lm),
+    mae(actual, pred_gcv),
+    mae(actual, pred_kfold)
+  ),
+
+  R2 = c(
+    rsq(actual, pred_lm),
+    rsq(actual, pred_gcv),
+    rsq(actual, pred_kfold)
+  )
+)
+
+knitr::kable(results, digits = 3)
+
+```
+
+```{r}
+length(mars_gcv$selected.terms)
+length(mars_kfold$selected.terms)
+
+summary(mars_gcv)
+summary(mars_kfold)
+
+```
 
 ## MARS vs. Baseline Regression
 
