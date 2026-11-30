@@ -1,7 +1,7 @@
 ---
 title: "Multivariate Adaptive Regression Splines Lecture"
-author: "Artem Belikin, Gabe Haley, Liam Murphy, Jacob Carlson"
-date: "2026-11-17"
+author: "Artem Belikin, Gabe Haley, Liam Murphy, Jacob Carlson, Rijul Tandon"
+date: "2026-11-30"
 fontsize: 9pt
 classoption: "aspectratio=169"
 output: 
@@ -151,6 +151,15 @@ Unlike ordinary linear regression, MARS:
 
 **Key idea:** MARS allows us to fit multiple slopes into one, and allows it to change where needed.
 
+## Why Use MARS?
+
+- **Capture Nonlinear relationships:** We are able to model patterns that simple linear regression can miss
+
+- **Automatic Knot Selection:** MARS automatically identifies the point where relationships change 
+
+- **Flexible Modeling:** MARS can capture different slopes and incorporate interactions between predictors
+
+- **Controls overfitting:** Because we use backwards pruning and Generalized Cross Validation (GCV), we can cut back on overly complex models
 
 ## What is a Knot?
 
@@ -292,6 +301,7 @@ weather$DayIndex <- 1:nrow(weather)
 
 ```{r, polynomial_mars, echo=FALSE, out.width = "60%", fig.align="center", warning=FALSE, message=FALSE, error=FALSE}
 library(earth)
+library(ggplot2)
 #Split data
 set.seed(1)
 training_idx <- sort(sample(1:nrow(weather), 0.7 * nrow(weather)))
@@ -303,12 +313,27 @@ test <- weather[-training_idx, ]
 poly_model <- lm(Temp ~ DayIndex + I(DayIndex^2), data = train)
 mars_model <- earth(Temp ~ DayIndex, data = train)
 
-plot(weather$DayIndex, weather$Temp, pch = 19, xlab = "Day", ylab = "Temperature (F)", main = "Polynomial Regression vs MARS")
+# Generate predictions on training data
+train$Poly_Pred <- predict(poly_model, newdata = train)
+train$MARS_Pred <- predict(mars_model, newdata = train)
 
-lines(train$DayIndex, fitted(poly_model), col = "blue", lwd = 3)
-lines(train$DayIndex, fitted(mars_model), col = "red", lwd = 3)
-
-legend("topright", legend = c("Polynomial Model", "MARS Model"), col = c("blue", "red"))
+# Plot
+ggplot(weather, aes(x = DayIndex, y = Temp)) +
+  geom_point(color = "black", size = 2) +
+  geom_line(data = train, aes(y = Poly_Pred, color = "Polynomial Model"),
+            linewidth = 1.2) +
+  geom_line(data = train, aes(y = MARS_Pred, color = "MARS Model"),
+            linewidth = 1.2) +
+  scale_color_manual(
+    values = c("Polynomial Model" = "blue", "MARS Model" = "red")
+  ) +
+  labs(
+    title = "Polynomial Regression vs MARS",
+    x = "Day",
+    y = "Temperature (F)",
+    color = "Model"
+  ) +
+  theme_minimal()
 ```
 
 ## Polynomial Regression vs MARS Results
@@ -334,18 +359,6 @@ results <- data.frame(Model = c("Polynomial", "MARS"), RMSE = c(poly_rmse, mars_
 knitr::kable(results, format = "latex")
 
 ```
-
-
-## Why Use MARS?
-
-- **Capture Nonlinear relationships:** We are able to model patterns that simple linear regression can miss
-
-- **Automatic Knot Selection:** MARS automatically identifies the point where relationships change 
-
-- **Flexible Modeling:** MARS can capture different slopes and incorporate interactions between predictors
-
-- **Controls overfitting:** Because we use backwards pruning and Generalized Cross Validation (GCV), we can cut back on overly complex models
-
 
 ## Forward Selection
 
