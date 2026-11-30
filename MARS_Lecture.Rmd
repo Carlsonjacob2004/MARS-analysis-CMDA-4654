@@ -607,7 +607,7 @@ Observations: Individual trees
 Response: Tree height
 Tree characteristics, forest conditions, and geographic characteristics
 
-**Objective:** Can MARS accurately predict tree height using tree and environmental characteristics while capturing nonlinear relationships and interactions?
+**Objective:** Can MARS accurately predict tree height using tree and environmental characteristics while capturing nonlinear relationships or interactions?
 
 
 ## Data Dictionary
@@ -652,7 +652,7 @@ par(mfrow = c(1, 1))
 
 ```
 
-```{r, include=FALSE}
+```{r, echo=FALSE, warning=FALSE, message=FALSE, fig.width=10, fig.height=5}
 
 library(ggplot2)
 library(patchwork)
@@ -667,11 +667,11 @@ plots = lapply(non_linear, function(x) {
     geom_point(alpha = 0.05, size = 0.3) +
     geom_smooth(method = "gam",
             formula = y ~ s(x, bs = "cs"),
-            color = "red", se = FALSE) +
-    geom_smooth(method = "lm", color = "blue", se = FALSE) + 
-    labs(title = x,
-         x = x,
-         y = "Tree Height")
+            color = "red", se = FALSE)
+    #geom_smooth(method = "lm", color = "blue", se = FALSE) + 
+    #labs(title = x,
+    #     x = x,
+    #     y = "Tree Height")
    
 })
 # array of ggplots
@@ -679,15 +679,18 @@ plots = lapply(non_linear, function(x) {
 wrap_plots(plots, ncol = 3) +
   plot_annotation(
     title = "Non-Linear relationships"
-  )
+  ) & theme_bw()
 
 ```
+\begin{itemize}
+\item Several predictors show non-linear relationships with tree height
+\item MARS accommodates changing slopes through adaptive knot selection.
 
+\end{itemize}
 
-## Train/Test Strategy
+```{r, echo=FALSE, message=FALSE, include=FALSE}
+set.seed(4654)
 
-```{r}
-#seed(4654)
 idx   <- sample(nrow(fia), 0.8 * nrow(fia))
 train <- fia[idx, ]
 test  <- fia[-idx, ]
@@ -696,23 +699,128 @@ test  <- fia[-idx, ]
 
 ## MARS Implementation
 
-```{r}
+Fit two MARS models: One with GCV and one with K-Fold pruning
+
+```{r, echo=FALSE, message=FALSE, include=FALSE, eval=FALSE}
+
+# TRAINING: SHOULD NOT BE RUN, It is cached in the .rds models
+
+set.seed(4654)
+
 mars_gcv <- earth(
-  tree_height ~ .,
-  data    = train,
-  degree  = 1,          # allow 2-way interactions
-  pmethod = "backward", # prune by GCV (default)
-  penalty = 3,          # GCV knot penalty d; earth uses 3 when degree > 1
-  nk      = 50          # max terms in forward pass before pruning
+  tree_height ~ . - PLT_CN,
+  data = train,
+  degree = 1,
+  pmethod = "backward",
+  penalty = 3,
+  nk = 50,
+  fast.k = 0,
+  thresh = 0.0001,
+  trace = 2
 )
 
-summary(mars_gcv)
+mars_kfold <- earth(
+  tree_height ~ . - PLT_CN,
+  data = train,
+  degree = 1,
+  pmethod = "cv",
+  nfold = 3,
+  penalty = 3,
+  nk = 50,
+  fast.k = 0,
+  thresh = 0.0001,
+  trace = 2
+)
+```
+
+
+
+```{r, echo=FALSE, message=FALSE, include=FALSE, eval=FALSE}
+
+saveRDS(mars_gcv, "mars_gcv.rds")
+saveRDS(mars_kfold, "mars_kfold.rds")
+
+```
+
+```{r, echo=TRUE, include=FALSE}
+mars_gcv <- readRDS("mars_gcv.rds")
+mars_kfold <- readRDS("mars_kfold.rds")
 
 ```
 
 ## MARS Results
 
 Show the selected knots, important variables, fitted relationships, and domain specific interpretation
+
+```{r, echo=FALSE, fig.width=9, fig.height=3.5}
+par(mfrow = c(1, 2))
+
+plot(mars_gcv, which = 1)
+plot(mars_kfold, which = 1)
+
+par(mfrow = c(1, 1))
+
+```
+
+```{r, include=FALSE}
+baseline <- lm(tree_height ~ ., data = train)
+
+pred_gcv <- predict(mars_gcv, newdata = test)
+pred_kfold <- predict(mars_kfold, newdata = test)
+pred_lm <- predict(baseline, newdata = test)
+
+actual <- test$tree_height
+
+rmse <- function(y, pred) {
+  sqrt(mean((y - pred)^2))
+}
+
+mae <- function(y, pred) {
+  mean(abs(y - pred))
+}
+
+rsq <- function(y, pred) {
+  1 - sum((y - pred)^2) / sum((y - mean(y))^2)
+}
+```
+
+
+```{r, echo=TRUE}
+# Results table
+results <- data.frame(
+  Model = c("Linear Regression", "MARS GCV", "MARS K-Fold"),
+
+  RMSE = c(
+    rmse(actual, pred_lm),
+    rmse(actual, pred_gcv),
+    rmse(actual, pred_kfold)
+  ),
+
+  MAE = c(
+    mae(actual, pred_lm),
+    mae(actual, pred_gcv),
+    mae(actual, pred_kfold)
+  ),
+
+  R2 = c(
+    rsq(actual, pred_lm),
+    rsq(actual, pred_gcv),
+    rsq(actual, pred_kfold)
+  )
+)
+
+knitr::kable(results, digits = 3)
+
+```
+
+```{r}
+length(mars_gcv$selected.terms)
+length(mars_kfold$selected.terms)
+
+summary(mars_gcv)
+summary(mars_kfold)
+
+```
 
 ## MARS vs. Baseline Regression
 Compare the performance
