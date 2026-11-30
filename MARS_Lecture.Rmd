@@ -53,10 +53,12 @@ The goal is to predict elevation using the grid position
 
 
 \begin{column}{0.50\textwidth}
-```{r plots, echo = FALSE, results='asis'}
-data(volcano)
 
-peak_row <- which(volcano == max(volcano), arr.ind = TRUE)[1, "row"]
+```{r plots, echo = FALSE, results='asis'}
+#Call volcano, create two dataframes. One for toy MARS, another for comparison to linear regression
+data(volcano) 
+
+peak_row <- which(volcano == max(volcano), arr.ind = TRUE)[1, "row"] 
 #Select the x's and y's
 volc <- data.frame(x = 1:ncol(volcano),
                    y = volcano[peak_row, ])
@@ -96,7 +98,8 @@ Where:
 
 ## Non-Linear Data
 
-```{r, echo=FALSE, out.width = "50%", fig.align="center"}
+```{r, echo=FALSE,include = FALSE, out.width = "50%", fig.align="center"}
+# Visualizes non-linear data from volcano
 library(ggplot2)
 df <- data.frame(x, y)
 fit <- lm(y ~ x, data = df)
@@ -196,7 +199,7 @@ So a knot at the peak would allow us to have 2 separate regions with 2 different
 
 ## Visualizing the Knot
 ```{r, echo=FALSE, out.width = "75%", fig.align="center"}
-
+#creates a plot to show where not goes in data
 plot(x, y, pch = 19, type = "b", xlab = "Grid Position", ylab = "Elevation (meters)", main = "Visual of the Knot")
 
 abline(v = 31, col = "red", lty = 2, lwd = 2)
@@ -228,12 +231,18 @@ Where:
 
 We can break up the MARS function into 2 separate piecewise linear models too.
 
-$$ 
-   \hat{y} =
-   \begin{cases}
-   \beta_0 + \beta_1(t-x), & x < t \\[5pt]
-   \beta_0 + \beta_2(x-t), & x \ge t
-   \end{cases}
+$$
+(x - t)_+ =
+\begin{cases}
+x - t, & x \ge t \\[5pt]
+0, & \text{otherwise}
+\end{cases}
+\qquad ; \qquad
+(t - x)_+ =
+\begin{cases}
+t - x, & x < t \\[5pt]
+0, & \text{otherwise}
+\end{cases}
 $$
 
 
@@ -247,7 +256,7 @@ $$
 ## Visualizing Hinge Functions
 
 ```{r, hinge, echo=FALSE, fig.width = 9, fig.height=4, fig.show='hold', out.width = "90%", fig.align="center"}
-
+#Shows both sides of a hinge
 knot <- 31
 h1 <- pmax(0, knot - x)
 h2 <- pmax(0, x - knot)
@@ -316,6 +325,7 @@ We will use the airquality dataset which has daily weather observations from New
 **Goal:** Model how temperature changes over time and compare polynomial regression vs MARS.
 
 ```{r weather, echo=FALSE}
+#loads air quality dataset and organizes days into continuous array
 data(airquality)
 
 weather <- airquality
@@ -325,6 +335,7 @@ weather$DayIndex <- 1:nrow(weather)
 ## Polynomial Regression vs MARS
 
 ```{r, polynomial_mars, echo=FALSE, out.width = "60%", fig.align="center", warning=FALSE, message=FALSE, error=FALSE}
+#Splits air quality 70/30 and compares fit model between polynomial regression and MARS
 library(earth)
 library(ggplot2)
 #Split data
@@ -369,6 +380,8 @@ We now evaluate the models using our test data
 - **R-squared** Higher is better.
 
 ```{r, model_results, echo=FALSE, warning=FALSE, message=FALSE, error=FALSE}
+#Performs predictions and evaluates RMSE and R^2 between polynomial regression and MARS
+
 poly_predict <- predict(poly_model, test)
 mars_predict <- predict(mars_model, test)
 
@@ -428,6 +441,8 @@ MARS selects the knot with the smallest RSS, $t^* = \arg\min_k \text{RSS}_k$, an
 
 ## Building a Complex Model
 ```{r more-hinges, echo = TRUE, eval = FALSE}
+#Evaluates MARS prediction by setting different caps on total hinge functions found on volcano dataset
+
 sizes  <- c(3, 5, 7, 21)   # max terms = intercept + 1, 2, 3, 10 pairs
 labels <- c("1 pair max", "2 pairs max", "3 pairs max", "10 pairs max")
 yl     <- range(volc$y) + c(-10, 10)
@@ -460,6 +475,7 @@ for (k in seq_along(sizes)) {
 
 \scriptsize
 ```{r overfit, echo =TRUE, eval=FALSE}
+#Adds noise and evaluates MARS prediction comparing Backward GCV pruning vs no pruning
 set.seed(4654)
 noisy   <- volc
 noisy$y <- volc$y + rnorm(nrow(volc), 0, 5)   # add noise
@@ -550,6 +566,8 @@ $$
 ## How GCV finds the optimal model size
 
 ```{r gcv_optimal_size, echo =TRUE, eval=FALSE}
+
+# Finds the optimal model size and compares it between pure RSS(no pruning) and GCV(Pruning)
 n <- nrow(good$bx)
 
 rss <- good$rss.per.subset / n
@@ -630,17 +648,17 @@ The dataset was constructed by combing five datasets including `VA_PLOT.csv`, `V
 - **Response:** Tree height
 - **Predictors:** 25 tree characteristics, forest conditions, and geographic characteristics
 
-<<<<<<< HEAD
+
 **Objective:** We use MARS to select candidate predictors and their 'earth' documentations
-=======
+
 **Objective:** Can MARS accurately predict tree height using tree and environmental characteristics while capturing nonlinear relationships or interactions?
 
 \scriptsize Source: USDA Forest Service, FIA DataMart (2026); variable codes from the FIADB User Guide v9.4. Data: https://drive.google.com/file/d/1MkaMlEZeu3SuiG6SBefnijzScbIKsDyD/view
->>>>>>> 7941f6b7bc82efc4e4adc241a14d93de3ae9bbbd
+
 
 ## Our Real World Dataset (Cont.)
 ```{r, echo = FALSE}
-
+#Creates and data dictionary that establishes linearity vs non-linearity and numerical vs categorical
 var_types_left <- data.frame(
   variable = c("tree_height", "diameter", "tree_height_to_crown",
                "light_position_to_neighbors", "Species", "Group_Code",
@@ -665,24 +683,17 @@ fia <- read.csv("./Data/fia_model.csv")
 
 ```
 
-<<<<<<< HEAD
-\scriptsize Source: USDA Forest Service, FIA DataMart (2026); variable codes from the FIADB User Guide v9.4. Data: https://drive.google.com/file/d/1MkaMlEZeu3SuiG6SBefnijzScbIKsDyD/view \normalsize
-=======
- \normalsize
->>>>>>> 7941f6b7bc82efc4e4adc241a14d93de3ae9bbbd
 
-## EDA
+
+## Evidence of Non linearity
 
 **Question:** Why is MARS an appropriate model for this dataset?
 
-<<<<<<< HEAD
 
 ```{r, echo = FALSE, message = FALSE, warning = FALSE}
+#Loading cleaned dataset and  placing predictors in list
 library(dplyr)
 fia <- read.csv("./Data/fia_model.csv")
-=======
-```{r, include=FALSE}
->>>>>>> 7941f6b7bc82efc4e4adc241a14d93de3ae9bbbd
 
 fia_num = fia %>% select(where(is.numeric))
 
@@ -726,11 +737,6 @@ plots = lapply(non_linear, function(x) {
     geom_smooth(method = "gam",
             formula = y ~ s(x, bs = "cs"),
             color = "red", se = FALSE)
-    #geom_smooth(method = "lm", color = "blue", se = FALSE) + 
-    #labs(title = x,
-    #     x = x,
-    #     y = "Tree Height")
-   
 })
 # array of ggplots
 
@@ -748,6 +754,7 @@ wrap_plots(plots, ncol = 2) +
 
 
 ```{r, echo = FALSE}
+# 80/20 split on data
 set.seed(4654)
 idx   <- sample(nrow(fia), 0.8 * nrow(fia))
 train <- fia[idx, ]
@@ -755,11 +762,10 @@ test  <- fia[-idx, ]
 ```
 
 
-```{r, echo=FALSE, message=FALSE, include=FALSE, eval=FALSE}
-
+## Training MARS
+```{r, echo=TRUE, message=FALSE, eval=FALSE}
+# Used to create the models, due to time complexity, was disabled after saving
 # TRAINING: SHOULD NOT BE RUN, It is cached in the .rds models
-
-set.seed(4654)
 
 mars_gcv <- earth(
   tree_height ~ . - PLT_CN,
@@ -785,58 +791,36 @@ mars_kfold <- earth(
   thresh = 0.0001,
   trace = 2
 )
-mars_null  <- earth(
-  tree_height ~ 1,
-  data = train)
+
 ```
 
 
 ```{r, echo=FALSE, message=FALSE, include=FALSE, eval=FALSE}
-
+# Saves MARS models
 saveRDS(mars_gcv, "mars_gcv.rds")
 saveRDS(mars_kfold, "mars_kfold.rds")
 ```
 
 ```{r, echo=TRUE, include=FALSE}
+# Loads MARS models
 mars_gcv <- readRDS("mars_gcv.rds")
 mars_kfold <- readRDS("mars_kfold.rds")
 ```
 
 
-<<<<<<< HEAD
-## Effect of Backward Pruning on Model Performance
+## Non-Linear Knots
 
-```{r, echo=FALSE}
-
-imp <- earth::evimp(mars_gcv)
-print(imp)
-
-df <- data.frame(
-  Variable = rownames(imp),
-  GCV = imp[, "gcv"],
-  RSS = imp[, "rss"]
-)
-
-ggplot(df, aes(x = GCV, y = reorder(Variable, GCV))) +
-  geom_point() +
-  labs(x = "GCV Importance", y = NULL)
-```
-
-```{r}
+```{r knots, echo = TRUE, eval = FALSE}
+# Visualizes dicovered knots on non-linear predictors
 library(plotmo)
 
-
 terms <- mars_gcv$selected.terms
-terms
 
 plots <- lapply(non_linear, function(x) {
-  
   
 knots <- mars_gcv$cuts[terms, x]
 dirs <- mars_gcv$dirs[terms, x]
 knots <- sort(unique(knots[abs(dirs) == 1]))
-
-
 
 grid <- train[rep(1, 200), ]
 grid[[x]] <- seq(min(train[[x]]),
@@ -857,26 +841,13 @@ wrap_plots(plots, ncol = 2) +
 
 ```
 
-\begin{itemize}
-    \item \textbf{RSq (red dashed):} Training $R^2$ without a complexity penalty.
-    \item \textbf{GRSq (solid black):} Generalized $R^2$ calculated from GCV.
-    \item \textbf{Nbr preds (black dashed):} Number of unique predictors used.
-    \item \textbf{Out-of-fold RSq (light pink):} Validation $R^2$ for individual folds.
-    \item \textbf{Mean out-of-fold RSq (solid pink):} Average validation $R^2$ across all folds.
-    \item \textbf{Vertical dotted lines:} Indicate optimal and selected model sizes.
-\end{itemize}
 
-\textbf{Key Takeaways:}
-
-\begin{itemize}
-    \item Model performance improves rapidly initially, followed by diminishing returns.
-    \item GCV selects 36 terms, while K-fold CV selects 38 terms.
-    \item Both methods select similarly sized models.
-    \item RSq and GRSq nearly overlap, indicating a relatively small effect from the complexity penalty.
-\end{itemize}
-
+## Non-Linear Knots (Output)
+```{r knots, echo = FALSE, eval = TRUE, message=FALSE, warning=FALSE, fig.width=9, fig.height=5, out.width="100%"}
+```
 
 ```{r, include=FALSE}
+#Does a linear linear model and baseline linear model and compares predictions to MARS GCV and K-fold CV
 baseline <- lm(tree_height ~ ., data = train)
 lin_mdl <- lm(tree_height ~ ., data = train)
 null_mdl  <- lm(tree_height ~ 1, data = train)
@@ -901,6 +872,7 @@ rsq <- function(y, pred) {
 ```
 
 ```{r comparison, echo=FALSE, eval = FALSE}
+# Functions and Metrics table for RMSE,MAE and R^2 between four models
 rmse <- function(y, pred) {
   sqrt(mean((y - pred)^2))}
 
@@ -935,7 +907,7 @@ results <- data.frame(
 knitr::kable(results, digits = 3)
 ```
 
-## MARS Results
+## Metrics Comparison
 ```{r comparison, echo=FALSE, eval = TRUE}
 ```
 
@@ -947,6 +919,26 @@ knitr::kable(results, digits = 3)
 
 - **Outperforms null baseline**
 
+## Variable Importance plot
+
+```{r variable, echo=TRUE, eval = FALSE, message=FALSE, warning=FALSE, fig.width=9, fig.height=5, out.width="100%"}
+# Shows which variables are most important according to GCV purning MARS model
+imp <- earth::evimp(mars_gcv)
+
+df <- data.frame(
+  Variable = rownames(imp),
+  GCV = imp[, "gcv"],
+  RSS = imp[, "rss"]
+)
+
+ggplot(df, aes(x = GCV, y = reorder(Variable, GCV))) +
+  geom_point() +
+  labs(x = "GCV Importance", y = NULL)
+```
+
+## Variable Importance plot (output)
+```{r variable, echo=FALSE, eval = TRUE}
+```
 ## MARS Results (Cont.)
 
 ## Limitations of MARS
@@ -963,6 +955,7 @@ knitr::kable(results, digits = 3)
 - **Excels with Non-Linear relationships**
 - **Accounts for interactions**
 - **Strong with complex models with many predictors**
+- **Accurately placed knots on both linear and non linear predictors**
 
 ## References
 
@@ -977,32 +970,5 @@ knitr::kable(results, digits = 3)
 
 \normalsize
 
-## Appendix
 
-```
-library(dplyr)
-
-var_types_left <- data.frame(
-  variable = c("tree_height", "diameter", "tree_height_to_crown",
-               "light_position_to_neighbors", "Species", "Group_Code",
-               "TREECLCD", "damage_type", "elevation", "latitude"),
-  type = c("Response", "Numerical", "Numerical", "Categorical", "Categorical",
-           "Categorical", "Categorical", "Categorical", "Numerical", "Numerical"),
-  relationship = c("—", "Nonlinear", "Linear", "Linear", "Linear",
-                   "Linear", "Linear", "Linear", "Linear", "Linear")
-)
-
-var_types_right <- data.frame(
-  variable = c("longitude", "year_measured", "SLOPE", "Slope_direction",
-               "PHYSCLCD", "forest_type", "age", "potential_growth",
-               "live_basal_area", "stand_size"),
-  type = c("Numerical", "Numerical", "Numerical", "Numerical", "Categorical",
-           "Categorical", "Numerical", "Categorical", "Numerical", "Categorical"),
-  relationship = c("Linear", "Linear", "Linear", "Linear", "Linear",
-                   "Linear", "Nonlinear", "Linear", "Nonlinear", "Linear")
-)
-knitr::kables(list(knitr::kable(var_types_left), knitr::kable(var_types_right)))
-fia <- read.csv("./Data/fia_model.csv")
-
-```
 
