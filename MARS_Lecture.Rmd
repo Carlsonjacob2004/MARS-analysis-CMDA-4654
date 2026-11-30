@@ -401,6 +401,7 @@ knitr::kable(results, format = "latex")
 
 - **Build overfitted model:** This continues until a maximum number of terms is reached or RSS stops improving, deliberately overfitting so the backward pass can prune
 
+\scriptsize Based on Jin (2024) and Wikipedia contributors (2026). \normalsize
 
 ## Finding the Best Knot 
 x and t are the observed values of the data
@@ -508,6 +509,7 @@ show_fit(over, "Overfit", "red")
 
 - **Pruned model:** MARS computes the GCV of the saved model at each size and selects the one with the lowest GCV
 
+\scriptsize Based on Jin (2024) and Wikipedia contributors (2026). \normalsize
 
 ## Backwards Pruning Cont.
 
@@ -549,8 +551,7 @@ $$
   \item $M(e) = \lambda + cK$ is the effective number of parameters.
 \end{itemize}
 
-
-
+\scriptsize Formula adapted from Jin (2024); default penalty values from the `earth` documentation (Milborrow, 2026). \normalsize
 
 ## How GCV finds the optimal model size
 
@@ -583,8 +584,6 @@ legend("topright",
 
 ```{r gcv_optimal_size-plot, ref.label="gcv_optimal_size", echo=FALSE, message=FALSE, warning=FALSE, fig.width=9, fig.height=5, out.width="100%"}
 ```
-
-
 
 ## GCV versus K-Fold Cross-Validation
 
@@ -668,37 +667,57 @@ fia <- read.csv("./Data/fia_model.csv")
 
 ```
 
+\scriptsize Source: USDA Forest Service, FIA DataMart (2026); variable codes from the FIADB User Guide v9.4. Data: https://drive.google.com/file/d/1MkaMlEZeu3SuiG6SBefnijzScbIKsDyD/view \normalsize
+
 ## Research Question 
 
 Can MARS accurately predict tree height using tree and environmental characteristics while capturing nonlinear relationships and interactions?
 
 ## Data Preparation
 
+```{r, echo = FALSE, message = FALSE, warning = FALSE}
+library(dplyr)
+fia <- read.csv("./Data/fia_model.csv")
+```
+
+## Variable Types
+
 ```{r, echo = FALSE}
-set.seed(4654)
-idx   <- sample(nrow(fia), 0.8 * nrow(fia))
-train <- fia[idx, ]
-test  <- fia[-idx, ]
+var_types_left <- data.frame(
+  variable = c("tree_height", "diameter", "tree_height_to_crown",
+               "light_position_to_neighbors", "Species", "Group_Code",
+               "TREECLCD", "damage_type", "elevation", "latitude"),
+  type = c("Response", "Numerical", "Numerical", "Categorical", "Categorical",
+           "Categorical", "Categorical", "Categorical", "Numerical", "Numerical"),
+  relationship = c("—", "Nonlinear", "Linear", "Linear", "Linear",
+                   "Linear", "Linear", "Linear", "Linear", "Linear")
+)
 
+var_types_right <- data.frame(
+  variable = c("longitude", "year_measured", "SLOPE", "Slope_direction",
+               "PHYSCLCD", "forest_type", "age", "potential_growth",
+               "live_basal_area", "stand_size"),
+  type = c("Numerical", "Numerical", "Numerical", "Numerical", "Categorical",
+           "Categorical", "Numerical", "Categorical", "Numerical", "Categorical"),
+  relationship = c("Linear", "Linear", "Linear", "Linear", "Linear",
+                   "Linear", "Nonlinear", "Linear", "Nonlinear", "Linear")
+)
+
+knitr::kables(list(knitr::kable(var_types_left), knitr::kable(var_types_right)))
 ```
-
-```
-
 
 ## Exploratory Data Analysis
 
 Create a pair scatterplot of distributions to show evidence of non-linearity within the variables
 
-## Train/Test Strategy
-
-```{r}
-
-
-```
-
-show splits and strategy
-
 ## MARS Implementation
+
+```{r, echo = FALSE}
+set.seed(4654)
+idx   <- sample(nrow(fia), 0.8 * nrow(fia))
+train <- fia[idx, ]
+test  <- fia[-idx, ]
+```
 
 ```{r}
 mars_gcv <- earth(
@@ -711,7 +730,6 @@ mars_gcv <- earth(
 )
 
 summary(mars_gcv)
-
 ```
 
 ## MARS Results
@@ -719,6 +737,7 @@ summary(mars_gcv)
 Show the selected knots, important variables, fitted relationships, and domain specific interpretation
 
 ## MARS vs. Baseline Regression
+
 Compare the performance
 
 ## Limitations of MARS
@@ -730,6 +749,17 @@ Overfitting, noisy data, computational complexity extrapolations, and situations
 Show the conclusion
 
 ## References
+
+\scriptsize
+
+- Jin, Y. (2024, June 2). *Understanding multivariate adaptive regression splines (MARS) through a case study*. https://jinyutong03.github.io/MARS.pdf
+- Milborrow, S. (2026). *earth: Multivariate Adaptive Regression Splines* (R package version 5.3.6). https://CRAN.R-project.org/package=earth
+- R Core Team. (2026). *R: A Language and Environment for Statistical Computing*. R Foundation for Statistical Computing. Datasets: `volcano`, `airquality`.
+- USDA Forest Service, Forest Inventory and Analysis Program. (2026). *FIA DataMart: Virginia TREE, PLOT, and COND tables*. Retrieved November 16, 2026, from https://apps.fs.usda.gov/fia/datamart/datamart.html
+- USDA Forest Service. (2025). *The Forest Inventory and Analysis Database: Database description and user guide* (Version 9.4). https://research.fs.usda.gov/sites/default/files/2025-08/wo-v9-4_Aug2025_UG_FIADB_database_description_NFI.pdf
+- Wikipedia contributors. (2026). Multivariate adaptive regression spline. *Wikipedia*. Retrieved November 29, 2026, from https://en.wikipedia.org/wiki/Multivariate_adaptive_regression_spline
+
+\normalsize
 
 ## Appendix
 
