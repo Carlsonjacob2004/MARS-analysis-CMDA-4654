@@ -630,9 +630,6 @@ The dataset was constructed by combing five datasets including `VA_PLOT.csv`, `V
 - **Response:** Tree height
 - **Predictors:** 25 tree characteristics, forest conditions, and geographic characteristics
 
-<<<<<<< HEAD
-**Objective:** Can MARS accurately predict tree height using tree and environmental characteristics while capturing nonlinear relationships or interactions?
-=======
 **Objective:** We use MARS to select candidate predictors and their 'earth' documentations
 
 ## Our Real World Dataset (Cont.)
@@ -663,24 +660,13 @@ fia <- read.csv("./Data/fia_model.csv")
 ```
 
 \scriptsize Source: USDA Forest Service, FIA DataMart (2026); variable codes from the FIADB User Guide v9.4. Data: https://drive.google.com/file/d/1MkaMlEZeu3SuiG6SBefnijzScbIKsDyD/view \normalsize
->>>>>>> 2f4d0d7b25df76dd9f8c6a899e2b4bd613121302
-
-
-## Data Dictionary
-
-2 tables: One that is linear vs. non-linear, and one that is categorical vs. numeric
-
-<<<<<<< HEAD
 
 ## EDA
 
 **Question:** Why is MARS an appropiate model for this dataset?
 
-```{r, include=FALSE}
-library(earth)
-=======
+
 ```{r, echo = FALSE, message = FALSE, warning = FALSE}
->>>>>>> 2f4d0d7b25df76dd9f8c6a899e2b4bd613121302
 library(dplyr)
 fia <- read.csv("./Data/fia_model.csv")
 
@@ -690,7 +676,6 @@ predictors <- setdiff(names(fia_num), "tree_height")
 
 ```
 
-<<<<<<< HEAD
 ```{r, include=FALSE}
 # Do a comparison plot of all 19 numerical predictors with the response
 
@@ -719,7 +704,7 @@ library(patchwork)
 
 # Showcase the graphs that are non-linear using patchwork
 
-non_linear = c("diameter","age","live_basal_area", "latitude","longitude","year_measured")
+non_linear = c("diameter","age","live_basal_area","tree_height_to_cron")
 
 
 plots = lapply(non_linear, function(x) {
@@ -736,7 +721,7 @@ plots = lapply(non_linear, function(x) {
 })
 # array of ggplots
 
-wrap_plots(plots, ncol = 3) +
+wrap_plots(plots, ncol = 2) +
   plot_annotation(
     title = "Non-Linear relationships"
   ) & theme_bw()
@@ -747,33 +732,7 @@ wrap_plots(plots, ncol = 3) +
 \item MARS accommodates changing slopes through adaptive knot selection.
 
 \end{itemize}
-=======
-## Variable Types
 
-```{r, echo = FALSE}
-var_types_left <- data.frame(
-  variable = c("tree_height", "diameter", "tree_height_to_crown",
-               "light_position_to_neighbors", "Species", "Group_Code",
-               "TREECLCD", "damage_type", "elevation", "latitude"),
-  type = c("Response", "Numerical", "Numerical", "Categorical", "Categorical",
-           "Categorical", "Categorical", "Categorical", "Numerical", "Numerical"),
-  relationship = c("—", "Nonlinear", "Linear", "Linear", "Linear",
-                   "Linear", "Linear", "Linear", "Linear", "Linear")
-)
-
-var_types_right <- data.frame(
-  variable = c("longitude", "year_measured", "SLOPE", "Slope_direction",
-               "PHYSCLCD", "forest_type", "age", "potential_growth",
-               "live_basal_area", "stand_size"),
-  type = c("Numerical", "Numerical", "Numerical", "Numerical", "Categorical",
-           "Categorical", "Numerical", "Categorical", "Numerical", "Categorical"),
-  relationship = c("Linear", "Linear", "Linear", "Linear", "Linear",
-                   "Linear", "Nonlinear", "Linear", "Nonlinear", "Linear")
-)
-
-knitr::kables(list(knitr::kable(var_types_left), knitr::kable(var_types_right)))
-```
->>>>>>> 2f4d0d7b25df76dd9f8c6a899e2b4bd613121302
 
 ```{r, echo = FALSE}
 set.seed(4654)
@@ -792,7 +751,6 @@ Fit two MARS models: One with GCV and one with K-Fold pruning
 
 set.seed(4654)
 
-```{r}
 mars_gcv <- earth(
   tree_height ~ . - PLT_CN,
   data = train,
@@ -833,19 +791,78 @@ mars_gcv <- readRDS("mars_gcv.rds")
 mars_kfold <- readRDS("mars_kfold.rds")
 ```
 
-## MARS Results
 
-Show the selected knots, important variables, fitted relationships, and domain specific interpretation
+## Effect of Backward Pruning on Model Performance
 
-```{r, echo=FALSE, fig.width=9, fig.height=3.5}
-par(mfrow = c(1, 2))
+```{r, echo=FALSE}
 
-plot(mars_gcv, which = 1)
-plot(mars_kfold, which = 1)
+imp <- earth::evimp(mars_gcv)
+print(imp)
 
-par(mfrow = c(1, 1))
+df <- data.frame(
+  Variable = rownames(imp),
+  GCV = imp[, "gcv"],
+  RSS = imp[, "rss"]
+)
+
+ggplot(df, aes(x = GCV, y = reorder(Variable, GCV))) +
+  geom_point() +
+  labs(x = "GCV Importance", y = NULL)
+```
+
+```{r}
+library(plotmo)
+
+
+terms <- mars_gcv$selected.terms
+terms
+
+plots <- lapply(non_linear, function(x) {
+  
+  
+knots <- mars_gcv$cuts[terms, x]
+dirs <- mars_gcv$dirs[terms, x]
+knots <- sort(unique(knots[abs(dirs) == 1]))
+
+
+
+grid <- train[rep(1, 200), ]
+grid[[x]] <- seq(min(train[[x]]),
+                     max(train[[x]]), length.out = 200)
+
+grid$pred <- predict(mars_gcv, newdata = grid)
+
+ggplot(grid, aes(x = .data[[x]], y = pred)) +
+    geom_line(color = "blue", linewidth = 1) +
+    geom_vline(xintercept = knots, color = "red",
+               linetype = "dashed", linewidth = 1) +
+    labs(x = x, y = "Predicted Tree Height") +
+    theme_bw()
+})
+
+wrap_plots(plots, ncol = 2) +
+  plot_annotation(title = "MARS Fitted Relationships")
 
 ```
+
+\begin{itemize}
+    \item \textbf{RSq (red dashed):} Training $R^2$ without a complexity penalty.
+    \item \textbf{GRSq (solid black):} Generalized $R^2$ calculated from GCV.
+    \item \textbf{Nbr preds (black dashed):} Number of unique predictors used.
+    \item \textbf{Out-of-fold RSq (light pink):} Validation $R^2$ for individual folds.
+    \item \textbf{Mean out-of-fold RSq (solid pink):} Average validation $R^2$ across all folds.
+    \item \textbf{Vertical dotted lines:} Indicate optimal and selected model sizes.
+\end{itemize}
+
+\textbf{Key Takeaways:}
+
+\begin{itemize}
+    \item Model performance improves rapidly initially, followed by diminishing returns.
+    \item GCV selects 36 terms, while K-fold CV selects 38 terms.
+    \item Both methods select similarly sized models.
+    \item RSq and GRSq nearly overlap, indicating a relatively small effect from the complexity penalty.
+\end{itemize}
+
 
 ```{r, include=FALSE}
 baseline <- lm(tree_height ~ ., data = train)
@@ -870,7 +887,7 @@ rsq <- function(y, pred) {
 ```
 
 
-```{r, echo=TRUE}
+```{r, echo=FALSE, include=FALSE}
 # Results table
 results <- data.frame(
   Model = c("Linear Regression", "MARS GCV", "MARS K-Fold"),
