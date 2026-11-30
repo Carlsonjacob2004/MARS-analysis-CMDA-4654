@@ -195,6 +195,17 @@ Where:
 
 **Key Idea:** Each hinge function is 0 on one side of the knot and increases/decreases on the other
 
+## Piecewise Regression
+
+We can break up the MARS function into 2 separate piecewise linear models too.
+
+$$ 
+   \hat{y} =
+   \begin{cases}
+   \beta_0 + \beta_1(t-x), & x < t \\[5pt]
+   \beta_0 + \beta_2(x-t), & x \ge t
+   \end{cases}
+$$
 
 ## Visualizing Hinge Functions
 
@@ -233,17 +244,7 @@ $$
 By combining these functions, we can model the separate slopes on each side of every knot while keeping the prediction line continuous
 
 
-## Piecewise Regression
 
-We can break up the MARS function into 2 separate piecewise linear models too.
-
-$$ 
-   \hat{y} =
-   \begin{cases}
-   \beta_0 + \beta_1(t-x), & x < t \\[5pt]
-   \beta_0 + \beta_2(x-t), & x \ge t
-   \end{cases}
-$$
 
 - **Left of the knot:** The model has a single linear relationship
 
