@@ -594,28 +594,82 @@ Observations: Individual trees
 Response: Tree height
 Tree characteristics, forest conditions, and geographic characteristics
 
-**Objective:** We use MARS to select candidate predictors and their hinge functions
+**Objective:** Can MARS accurately predict tree height using tree and environmental characteristics while capturing nonlinear relationships and interactions?
 
-## Research Question 
 
-Can MARS accurately predict tree height using tree and environmental characteristics while capturing nonlinear relationships and interactions?
+## Data Dictionary
 
-## Data Preparation
+2 tables: One that is linear vs. non-linear, and one that is categorical vs. numeric
 
-```{r}
+
+## EDA
+
+**Question:** Why is MARS an appropiate model for this dataset?
+
+```{r, include=FALSE}
 library(earth)
 library(dplyr)
 
 fia <- read.csv("./Data/fia_model.csv")
+
+fia_num = fia %>% select(where(is.numeric))
+
+predictors <- setdiff(names(fia_num), "tree_height")
+
 ```
 
-\begin{itemize}
-\item 
-\end{itemize}
+```{r, include=FALSE}
+# Do a comparison plot of all 19 numerical predictors with the response
 
-## Exploratory Data Analysis
+par(mfrow = c(5, 5), mar = c(3, 3, 2, 1))
 
-Create a pair scatterplot of distributions to show evidence of non-linearity within the variables
+for (x in predictors) {
+  plot(fia_num[[x]], fia_num$tree_height,
+       main = x,
+       xlab = x,
+       ylab = "Tree Height",
+       pch = 19,
+       cex = 0.2,
+       col = rgb(0, 0, 0, 0.05))
+  lines(lowess(fia_num[[x]], fia_num$tree_height),
+        col = "red", lwd = 2)
+}
+
+par(mfrow = c(1, 1))
+
+```
+
+```{r, include=FALSE}
+
+library(ggplot2)
+library(patchwork)
+
+# Showcase the graphs that are non-linear using patchwork
+
+non_linear = c("diameter","age","live_basal_area", "latitude","longitude","year_measured")
+
+
+plots = lapply(non_linear, function(x) {
+  ggplot(fia, aes(x = .data[[x]], y = tree_height)) + 
+    geom_point(alpha = 0.05, size = 0.3) +
+    geom_smooth(method = "gam",
+            formula = y ~ s(x, bs = "cs"),
+            color = "red", se = FALSE) +
+    geom_smooth(method = "lm", color = "blue", se = FALSE) + 
+    labs(title = x,
+         x = x,
+         y = "Tree Height")
+   
+})
+# array of ggplots
+
+wrap_plots(plots, ncol = 3) +
+  plot_annotation(
+    title = "Non-Linear relationships"
+  )
+
+```
+
 
 ## Train/Test Strategy
 
@@ -626,8 +680,6 @@ train <- fia[idx, ]
 test  <- fia[-idx, ]
 
 ```
-
-show splits and strategy
 
 ## MARS Implementation
 

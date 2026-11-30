@@ -50,6 +50,7 @@ We are trying to predict elevation using the position
 
 
 \begin{column}{0.50\textwidth}
+
 ```{r plots, echo = FALSE, results='asis'}
 data(volcano)
 
