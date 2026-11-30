@@ -187,6 +187,7 @@ Argument & Default & Effect \\
 \small
 \textbf{Install:} \texttt{install.packages("earth")} \quad
 \textbf{Dependencies:} \texttt{earth} $\rightarrow$ \texttt{Formula}, \texttt{plotmo} $\rightarrow$ \texttt{plotrix}
+\scriptsize Source: `earth` documentation (Milborrow, 2026). \normalsize
 
 ## What is a Knot?
 
@@ -217,12 +218,13 @@ MARS uses **hinge functions** to model the slopes within each section divided by
 Two hinge functions are created around a knot $t$:
 
 $$
-h_1(x) = (0, t-x)_+
+h_1(x) = \max(0,\, t-x) = (t-x)_+
 $$
 
 $$
-h_2(x) = (0, x-t)_+
+h_2(x) = \max(0,\, x-t) = (x-t)_+
 $$
+
 Where:
 
 - $x$ = Predictor Value
@@ -279,16 +281,16 @@ abline(v = knot, col = "red")
 
 MARS combines multiple hinge functions into one to model the relationship between X and Y
 
-
 $$
-\hat{y} = \beta_0 + \beta_1(0,t-x)_+ + \beta_2(0,x-t)_+
+\hat{y} = \beta_0 + \beta_1(t-x)_+ + \beta_2(x-t)_+
 $$
-
 
 By combining these functions, we can model the separate slopes on each side of every knot while keeping the prediction line continuous.
 
+MARS can also model interactions between predictors by multiplying hinge functions:
+
 $$
-   \beta_m(X_1, X_2) = \beta_m (X_1 - t)_+ \cdot (t - X_2)_+
+B_m(X_1, X_2) = (X_1 - t_1)_+ \cdot (t_2 - X_2)_+
 $$
 MARS can also model interactions between predictors.
 
@@ -302,6 +304,7 @@ Quadratic Model Formula:
 $$
 \hat{y} = \beta_0 + \beta_1x + \beta_2x^2
 $$
+
 - **Linear Regression:** Fits a single line through the data
 
 - **Polynomial Regression:** Fits a curve using higher degree terms
@@ -413,7 +416,7 @@ $$
 Build the pairs:
 
 $$
-h_1(x) = (0,\, t - x)_+, \qquad h_2(x) = (0,\, x - t)_+
+h_1(x) = (t - x)_+, \qquad h_2(x) = (x - t)_+
 $$
 
 $$
@@ -536,19 +539,19 @@ $$
 ## Generalized Cross-Validation (GCV)
 
 $$
-\mathrm{GCV}(\lambda) = \frac{\mathrm{RSS}(\lambda)}{N\left(1 - \frac{M(\lambda)}{N}\right)^2},
+\mathrm{GCV}(M) = \frac{\mathrm{RSS}(M)}{N\left(1 - \frac{C(M)}{N}\right)^2},
 \qquad
-M(\lambda) = R + c\,K
+C(M) = M + c\,K
 $$
 \noindent where
 \begin{itemize}
   \item $N$ is the number of observations,
-  \item $\lambda$ is the number of terms (coefficients) in the model, including the intercept,
-  \item $K$ is the number of distinct knots in the model,
-  \item $c$ is the penalty per knot, typically $d = 2$ for additive models and $d = 3$ when interactions are allowed,
-  \item $\mathrm{RSS}(M) = \sum_{i=1}^{n}\left(y_i - \hat{f}_\lambda(x_i)\right)^2$ is the residual sum of squares,
-  \item $\hat{f}_\lambda(x) = \beta_0 + \sum_{m=1}^{M-1} \beta_m B_m(x)$ is the fitted MARS model, where each basis function $B_m(x)$ is a hinge function or a product of hinge functions,
-  \item $M(e) = \lambda + cK$ is the effective number of parameters.
+  \item $M$ is the number of terms in the model, including the intercept,
+  \item $K$ is the number of knots in the model,
+  \item $c$ is the penalty per knot, typically $c = 2$ for additive models and $c = 3$ when interactions are allowed,
+  \item $\mathrm{RSS}(M) = \sum_{i=1}^{N}\left(y_i - \hat{f}_M(x_i)\right)^2$ is the residual sum of squares,
+  \item $\hat{f}_M(x) = \beta_0 + \sum_{m=1}^{M-1} \beta_m B_m(x)$, where each $B_m(x)$ is a hinge function or a product of hinge functions,
+  \item $C(M)$ is the effective number of parameters.
 \end{itemize}
 
 \scriptsize Formula adapted from Jin (2024); default penalty values from the `earth` documentation (Milborrow, 2026). \normalsize
@@ -618,11 +621,11 @@ Let $n$ be the number of observations, $p$ be the number of predictors,
 and $M$ maximum number of basis functions. 
 
 No interactions: $O(Mnp)$
+
 Interactions: $O(M^{2}np)$
 
 \begin{itemize}
-\item Forward Selection: Cost increases as more predictors *p* and interactions *M*
-are introduced
+\item Forward Selection: Cost increases as more predictors $p$ and interactions $M$
 \item Backward Pruning: Canditae search remains at $O(M^2)$ since it operates on
 existing basis functions
 \end{itemize}
@@ -633,12 +636,11 @@ We introduce USDA Tree Dataset
 
 The dataset was constructed by combing five datasets including `VA_PLOT.csv`, `VA_COND.csv` and `VA_TREE.csv`
 
-Observations: 99,661 Individual trees
-Response: Tree height
-25 Tree characteristics, forest conditions, and geographic characteristics
+- **Observations:** 99,661 individual trees
+- **Response:** Tree height
+- **Predictors:** 25 tree characteristics, forest conditions, and geographic characteristics
 
-
-**Objective:** We use MARS to select candidate predictors and their hinge functions
+**Objective:** We use MARS to select candidate predictors and their 'earth' documentationctions
 
 ## Our Real World Dataset (Cont.)
 ```{r, echo = FALSE}
