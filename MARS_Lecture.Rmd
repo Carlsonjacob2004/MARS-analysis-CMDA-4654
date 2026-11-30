@@ -98,7 +98,7 @@ Where:
 
 ## Non-Linear Data
 
-```{r, echo=FALSE,include = FALSE, out.width = "50%", fig.align="center"}
+```{r, echo=FALSE, out.width = "50%", fig.align="center"}
 # Visualizes non-linear data from volcano
 library(ggplot2)
 df <- data.frame(x, y)
