@@ -83,7 +83,7 @@ knitr::kable(df_half, col.names = c("X", "Y", "X", "Y"), format = "latex")
 **Limitation:** It models the relationship between a predictor and a response using a straight line. There is an underlying assumption there is a constant slope across the data.
 
 $$
-\hat{Y} = \beta_0 + \beta_1 x
+ \hat{y} = \hat{\beta}_0 + \hat{\beta}_1 x
 $$
 
 Where:
@@ -273,7 +273,7 @@ abline(v = knot, col = "red")
 MARS combines multiple hinge functions into one to model the relationship between X and Y
 
 $$
-\hat{y} = \beta_0 + \beta_1(t-x)_+ + \beta_2(x-t)_+
+\hat{y} = \hat{\beta}_0 + \hat{\beta}_1(t-x)_+ + \hat{\beta}_2(x-t)_+
 $$
 
 By combining these functions, we can model the separate slopes on each side of every knot while keeping the prediction line continuous.
@@ -281,7 +281,7 @@ By combining these functions, we can model the separate slopes on each side of e
 MARS can also model interactions between predictors by multiplying hinge functions:
 
 $$
-B_m(X_1, X_2) = (X_1 - t_1)_+ \cdot (t_2 - X_2)_+
+\hat\beta_m(X_1, X_2) = (X_1 - t_1)_+ \cdot (t_2 - X_2)_+
 $$
 MARS can also model interactions between predictors.
 
@@ -293,7 +293,7 @@ Polynomial regression allows to model more complex models past simple linearity.
 Quadratic Model Formula:
 
 $$
-\hat{y} = \beta_0 + \beta_1x + \beta_2x^2
+\hat{y} = \hat{\beta}_0 + \hat{\beta}_1x + \hat{\beta}_2x^2
 $$
 
 - **Linear Regression:** Fits a single line through the data
@@ -328,7 +328,7 @@ weather$DayIndex <- 1:nrow(weather)
 library(earth)
 library(ggplot2)
 #Split data
-set.seed(1)
+set.seed(4654)
 training_idx <- sort(sample(1:nrow(weather), 0.7 * nrow(weather)))
 
 train <- weather[training_idx, ]
@@ -541,7 +541,7 @@ $$
   \item $K$ is the number of knots in the model,
   \item $c$ is the penalty per knot, typically $c = 2$ for additive models and $c = 3$ when interactions are allowed,
   \item $\mathrm{RSS}(M) = \sum_{i=1}^{N}\left(y_i - \hat{f}_M(x_i)\right)^2$ is the residual sum of squares,
-  \item $\hat{f}_M(x) = \beta_0 + \sum_{m=1}^{M-1} \beta_m B_m(x)$, where each $B_m(x)$ is a hinge function or a product of hinge functions,
+  \item $\hat{f}_M(x) = \beta_0 + \sum_{m=1}^{M-1} \beta_m \beta_m(x)$, where each $B_m(x)$ is a hinge function or a product of hinge functions,
   \item $C(M)$ is the effective number of parameters.
 \end{itemize}
 
@@ -617,7 +617,7 @@ Interactions: $O(M^{2}np)$
 
 \begin{itemize}
 \item Forward Selection: Cost increases as more predictors $p$ and interactions $M$ are introduced
-\item Backward Pruning: Candidate search remains at $O(M^2)$ since it operates on
+\item Backward Pruning: Candidate search remains at $O(M^2)$ since it operates on the existing number of hinge functions
 \end{itemize}
 
 ## Our Real World Dataset
@@ -630,10 +630,9 @@ The dataset was constructed by combing five datasets including `VA_PLOT.csv`, `V
 - **Response:** Tree height
 - **Predictors:** 25 tree characteristics, forest conditions, and geographic characteristics
 
-<<<<<<< HEAD
 **Objective:** Can MARS accurately predict tree height using tree and environmental characteristics while capturing nonlinear relationships or interactions?
-=======
-**Objective:** We use MARS to select candidate predictors and their 'earth' documentations
+
+\scriptsize Source: USDA Forest Service, FIA DataMart (2026); variable codes from the FIADB User Guide v9.4. Data: https://drive.google.com/file/d/1MkaMlEZeu3SuiG6SBefnijzScbIKsDyD/view
 
 ## Our Real World Dataset (Cont.)
 ```{r, echo = FALSE}
@@ -662,27 +661,13 @@ fia <- read.csv("./Data/fia_model.csv")
 
 ```
 
-\scriptsize Source: USDA Forest Service, FIA DataMart (2026); variable codes from the FIADB User Guide v9.4. Data: https://drive.google.com/file/d/1MkaMlEZeu3SuiG6SBefnijzScbIKsDyD/view \normalsize
->>>>>>> 2f4d0d7b25df76dd9f8c6a899e2b4bd613121302
-
-
-## Data Dictionary
-
-2 tables: One that is linear vs. non-linear, and one that is categorical vs. numeric
-
-<<<<<<< HEAD
+ \normalsize
 
 ## EDA
 
-**Question:** Why is MARS an appropiate model for this dataset?
+**Question:** Why is MARS an appropriate model for this dataset?
 
 ```{r, include=FALSE}
-library(earth)
-=======
-```{r, echo = FALSE, message = FALSE, warning = FALSE}
->>>>>>> 2f4d0d7b25df76dd9f8c6a899e2b4bd613121302
-library(dplyr)
-fia <- read.csv("./Data/fia_model.csv")
 
 fia_num = fia %>% select(where(is.numeric))
 
@@ -690,7 +675,6 @@ predictors <- setdiff(names(fia_num), "tree_height")
 
 ```
 
-<<<<<<< HEAD
 ```{r, include=FALSE}
 # Do a comparison plot of all 19 numerical predictors with the response
 
@@ -719,7 +703,7 @@ library(patchwork)
 
 # Showcase the graphs that are non-linear using patchwork
 
-non_linear = c("diameter","age","live_basal_area", "latitude","longitude","year_measured")
+non_linear = c("diameter","age","live_basal_area","longitude")
 
 
 plots = lapply(non_linear, function(x) {
@@ -736,7 +720,7 @@ plots = lapply(non_linear, function(x) {
 })
 # array of ggplots
 
-wrap_plots(plots, ncol = 3) +
+wrap_plots(plots, ncol = 2) +
   plot_annotation(
     title = "Non-Linear relationships"
   ) & theme_bw()
@@ -747,33 +731,7 @@ wrap_plots(plots, ncol = 3) +
 \item MARS accommodates changing slopes through adaptive knot selection.
 
 \end{itemize}
-=======
-## Variable Types
 
-```{r, echo = FALSE}
-var_types_left <- data.frame(
-  variable = c("tree_height", "diameter", "tree_height_to_crown",
-               "light_position_to_neighbors", "Species", "Group_Code",
-               "TREECLCD", "damage_type", "elevation", "latitude"),
-  type = c("Response", "Numerical", "Numerical", "Categorical", "Categorical",
-           "Categorical", "Categorical", "Categorical", "Numerical", "Numerical"),
-  relationship = c("—", "Nonlinear", "Linear", "Linear", "Linear",
-                   "Linear", "Linear", "Linear", "Linear", "Linear")
-)
-
-var_types_right <- data.frame(
-  variable = c("longitude", "year_measured", "SLOPE", "Slope_direction",
-               "PHYSCLCD", "forest_type", "age", "potential_growth",
-               "live_basal_area", "stand_size"),
-  type = c("Numerical", "Numerical", "Numerical", "Numerical", "Categorical",
-           "Categorical", "Numerical", "Categorical", "Numerical", "Categorical"),
-  relationship = c("Linear", "Linear", "Linear", "Linear", "Linear",
-                   "Linear", "Nonlinear", "Linear", "Nonlinear", "Linear")
-)
-
-knitr::kables(list(knitr::kable(var_types_left), knitr::kable(var_types_right)))
-```
->>>>>>> 2f4d0d7b25df76dd9f8c6a899e2b4bd613121302
 
 ```{r, echo = FALSE}
 set.seed(4654)
@@ -782,9 +740,6 @@ train <- fia[idx, ]
 test  <- fia[-idx, ]
 ```
 
-## MARS Implementation
-
-Fit two MARS models: One with GCV and one with K-Fold pruning
 
 ```{r, echo=FALSE, message=FALSE, include=FALSE, eval=FALSE}
 
@@ -792,7 +747,6 @@ Fit two MARS models: One with GCV and one with K-Fold pruning
 
 set.seed(4654)
 
-```{r}
 mars_gcv <- earth(
   tree_height ~ . - PLT_CN,
   data = train,
@@ -817,15 +771,16 @@ mars_kfold <- earth(
   thresh = 0.0001,
   trace = 2
 )
+mars_null  <- earth(
+  tree_height ~ 1,
+  data = train)
 ```
-
 
 
 ```{r, echo=FALSE, message=FALSE, include=FALSE, eval=FALSE}
 
 saveRDS(mars_gcv, "mars_gcv.rds")
 saveRDS(mars_kfold, "mars_kfold.rds")
-
 ```
 
 ```{r, echo=TRUE, include=FALSE}
@@ -833,26 +788,15 @@ mars_gcv <- readRDS("mars_gcv.rds")
 mars_kfold <- readRDS("mars_kfold.rds")
 ```
 
-## MARS Results
 
-Show the selected knots, important variables, fitted relationships, and domain specific interpretation
 
-```{r, echo=FALSE, fig.width=9, fig.height=3.5}
-par(mfrow = c(1, 2))
-
-plot(mars_gcv, which = 1)
-plot(mars_kfold, which = 1)
-
-par(mfrow = c(1, 1))
-
-```
-
-```{r, include=FALSE}
-baseline <- lm(tree_height ~ ., data = train)
-
+```{r, echo=FALSE, include=FALSE}
+lin_mdl <- lm(tree_height ~ ., data = train)
+null_mdl  <- lm(tree_height ~ 1, data = train)
 pred_gcv <- predict(mars_gcv, newdata = test)
 pred_kfold <- predict(mars_kfold, newdata = test)
-pred_lm <- predict(baseline, newdata = test)
+pred_lm <- predict(lin_mdl, newdata = test)
+pred_null <- predict(null_mdl, newdata = test)
 
 actual <- test$tree_height
 
@@ -869,55 +813,67 @@ rsq <- function(y, pred) {
 }
 ```
 
+```{r comparison, echo=FALSE, eval = FALSE}
+rmse <- function(y, pred) {
+  sqrt(mean((y - pred)^2))}
 
-```{r, echo=TRUE}
-# Results table
+mae <- function(y, pred) {
+  mean(abs(y - pred))}
+
+rsq <- function(y, pred) {
+  1 - sum((y - pred)^2) / sum((y - mean(y))^2)}
 results <- data.frame(
-  Model = c("Linear Regression", "MARS GCV", "MARS K-Fold"),
-
-  RMSE = c(
+  Model = c("Linear Regression", "MARS GCV", "MARS K-Fold", "Baseline"),
+    RMSE = c(
     rmse(actual, pred_lm),
     rmse(actual, pred_gcv),
-    rmse(actual, pred_kfold)
+    rmse(actual, pred_kfold),
+    rmse(actual, pred_null)
   ),
-
   MAE = c(
     mae(actual, pred_lm),
     mae(actual, pred_gcv),
-    mae(actual, pred_kfold)
+    mae(actual, pred_kfold),
+    mae(actual, pred_null)
   ),
-
   R2 = c(
     rsq(actual, pred_lm),
     rsq(actual, pred_gcv),
-    rsq(actual, pred_kfold)
+    rsq(actual, pred_kfold),
+    rsq(actual, pred_null)
   )
 )
-
 knitr::kable(results, digits = 3)
-
 ```
 
-```{r}
-length(mars_gcv$selected.terms)
-length(mars_kfold$selected.terms)
-
-summary(mars_gcv)
-summary(mars_kfold)
-
+## MARS Results
+```{r comparison, echo=FALSE, eval = TRUE}
 ```
 
-## MARS vs. Baseline Regression
+- **5% improvement to RMSE from linear regression to MARS**
 
-Compare the performance
+- **slight improvement to MAE and $R^2$**
+
+- **K-Fold CV and GCV were almost the exact same**
+
+- **Outperforms null baseline**
+
+## MARS Results (Cont.)
 
 ## Limitations of MARS
 
-Overfitting, noisy data, computational complexity extrapolations, and situations where a simple model is better. 
+- **Time Complexity**
+- **Over fitting**
+- **Susceptible to Noise**
+- **Over-complicates simple models**
+- **Not as accurate with incomplete data**
+
 
 ## Key Takeaways
 
-Show the conclusion
+- **Excels with Non-Linear relationships**
+- **Accounts for interactions**
+- **Strong with complex models with many predictors**
 
 ## References
 
