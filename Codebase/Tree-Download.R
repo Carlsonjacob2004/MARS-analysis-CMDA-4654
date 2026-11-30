@@ -86,7 +86,7 @@ fia_model['HT'] = 'Tree Height'
 fia <- fia %>%
   rename(tree_height = HT,
          diameter = DIA,
-         tree_height_to_cron = CR,
+         tree_height_to_crown = CR,
          light_position_to_neighbors = CCLCD,
          Species = SPCD,
          Group_Code = SPGRPCD,
@@ -98,10 +98,10 @@ fia <- fia %>%
          Slope_direction = northness,
          forest_type = FORTYPCD,
          age = STDAGE,
-         potention_growth = SITECLCD,
+         potential_growth = SITECLCD,
          live_basal_area = BALIVE,
          stand_size = STDSZCD
-         )
+  )
 write.csv(fia, "fia_model.csv", row.names = FALSE)
 write.csv(fia_model, "fia_trees_model.csv", row.names = FALSE)
 

@@ -1,0 +1,1290 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+  9pt,
+  ignorenonframetext,
+  aspectratio=169]{beamer}
+\newif\ifbibliography
+\usepackage{pgfpages}
+\setbeamertemplate{caption}[numbered]
+\setbeamertemplate{caption label separator}{: }
+\setbeamercolor{caption name}{fg=normal text.fg}
+\beamertemplatenavigationsymbolsempty
+% remove section numbering
+\setbeamertemplate{part page}{
+  \centering
+  \begin{beamercolorbox}[sep=16pt,center]{part title}
+    \usebeamerfont{part title}\insertpart\par
+  \end{beamercolorbox}
+}
+\setbeamertemplate{section page}{
+  \centering
+  \begin{beamercolorbox}[sep=12pt,center]{section title}
+    \usebeamerfont{section title}\insertsection\par
+  \end{beamercolorbox}
+}
+\setbeamertemplate{subsection page}{
+  \centering
+  \begin{beamercolorbox}[sep=8pt,center]{subsection title}
+    \usebeamerfont{subsection title}\insertsubsection\par
+  \end{beamercolorbox}
+}
+% Prevent slide breaks in the middle of a paragraph
+\widowpenalties 1 10000
+\raggedbottom
+\AtBeginPart{
+  \frame{\partpage}
+}
+\AtBeginSection{
+  \ifbibliography
+  \else
+    \frame{\sectionpage}
+  \fi
+}
+\AtBeginSubsection{
+  \frame{\subsectionpage}
+}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\usetheme[]{Rochester}
+\usefonttheme[]{professionalfonts}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\usepackage{framed}
+\definecolor{shadecolor}{RGB}{255,255,255}
+\newenvironment{Shaded}{\begin{snugshade}}{\end{snugshade}}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{0.75,0.01,0.01}{\textbf{\colorbox[rgb]{0.97,0.90,0.90}{#1}}}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.79,0.38,0.79}{#1}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.00,0.34,0.68}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.69,0.50,0.00}{#1}}
+\newcommand{\BuiltInTok}[1]{\textcolor[rgb]{0.39,0.29,0.61}{\textbf{#1}}}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.57,0.30,0.62}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.54,0.53,0.53}{#1}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.00,0.58,1.00}{#1}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.67,0.33,0.00}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.12,0.11,0.11}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.00,0.34,0.68}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.69,0.50,0.00}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.38,0.47,0.50}{#1}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{0.75,0.01,0.01}{\underline{#1}}}
+\newcommand{\ExtensionTok}[1]{\textcolor[rgb]{0.00,0.58,1.00}{\textbf{#1}}}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.69,0.50,0.00}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.39,0.29,0.61}{#1}}
+\newcommand{\ImportTok}[1]{\textcolor[rgb]{1.00,0.33,0.00}{#1}}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.69,0.50,0.00}{#1}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.12,0.11,0.11}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{\textcolor[rgb]{0.12,0.11,0.11}{#1}}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.12,0.11,0.11}{#1}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.00,0.43,0.16}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.00,0.43,0.16}{#1}}
+\newcommand{\RegionMarkerTok}[1]{\textcolor[rgb]{0.00,0.34,0.68}{\colorbox[rgb]{0.88,0.91,0.97}{#1}}}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.24,0.68,0.91}{#1}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{1.00,0.33,0.00}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.75,0.01,0.01}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.00,0.34,0.68}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.75,0.01,0.01}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.75,0.01,0.01}{#1}}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\definecolor{VTmaroon}{HTML}{861F41}
+\usecolortheme[named=VTmaroon]{structure}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  pdftitle={Multivariate Adaptive Regression Splines Lecture},
+  pdfauthor={Artem Belikin, Gabe Haley, Liam Murphy, Jacob Carlson},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\title{\texorpdfstring{Multivariate Adaptive Regression Splines
+Lecture}{Multivariate Adaptive Regression Splines Lecture}}
+\author{\texorpdfstring{Artem Belikin, Gabe Haley, Liam Murphy, Jacob
+Carlson}{Artem Belikin, Gabe Haley, Liam Murphy, Jacob Carlson}}
+\date{2026-11-17}
+
+\begin{document}
+\frame{\titlepage}
+
+\begin{frame}{Simple Dataset}
+\protect\phantomsection\label{simple-dataset}
+\begin{columns}[T]
+
+\begin{column}{0.5\textwidth}
+
+We have a simple "volcano" dataset that has 20 elevation measurements that we got from R. 
+
+**Variables:**
+
+- **X (Predictor):** Grid position along mountain
+- **Y (Response):** Elevation in meters
+
+We are trying to predict elevation using the position
+
+\end{column}
+
+
+
+
+\begin{column}{0.50\textwidth}
+
+ \footnotesize
+
+
+\begin{tabular}{r|r|r|r}
+\hline
+X & Y & X & Y\\
+\hline
+1 & 121 & 31 & 195\\
+\hline
+4 & 128 & 34 & 192\\
+\hline
+7 & 130 & 37 & 191\\
+\hline
+10 & 133 & 40 & 190\\
+\hline
+13 & 139 & 43 & 181\\
+\hline
+16 & 154 & 46 & 169\\
+\hline
+19 & 170 & 49 & 155\\
+\hline
+22 & 179 & 52 & 142\\
+\hline
+25 & 189 & 55 & 123\\
+\hline
+28 & 192 & 58 & 110\\
+\hline
+\end{tabular}
+
+ \normalsize
+
+\end{column}
+
+\end{columns}
+\end{frame}
+
+\begin{frame}{The Problem with Linear Regression}
+\protect\phantomsection\label{the-problem-with-linear-regression}
+Linear regression models the relationship between a predictor and a
+response using a straight line.
+
+\[
+\hat{Y} = \beta_0 + \beta_1 x
+\]
+
+Where:
+
+\begin{itemize}
+\tightlist
+\item
+  \(\hat{y}\) = Predicted response (elevation)
+\item
+  \(\beta_0\) = Intercept
+\item
+  \(\beta_1\) = Slope
+\item
+  \(x\) = Predictor (grid position)
+\end{itemize}
+
+\textbf{Limitation} Linear regression assumes a constant slope across
+all the data
+\end{frame}
+
+\begin{frame}{When Data Isn't Linear}
+\protect\phantomsection\label{when-data-isnt-linear}
+Let's visualize our volcano elevation data.
+
+\footnotesize
+
+\begin{center}\includegraphics[width=0.5\linewidth]{MARS-Lecture_files/figure-beamer/unnamed-chunk-1-1} \end{center}
+
+\normalsize
+
+\textbf{Observation:} Elevation first increases, peaks, and then
+decreases
+
+A straight line does not accurately capture this
+\end{frame}
+
+\begin{frame}{Fitting a Linear Regression}
+\protect\phantomsection\label{fitting-a-linear-regression}
+\footnotesize
+
+\begin{center}\includegraphics[width=0.5\linewidth]{MARS-Lecture_files/figure-beamer/unnamed-chunk-2-1} \end{center}
+
+\normalsize
+
+\textbf{Observe:} The fitted regression line is nearly horizontal even
+though our data clearly increases and then decreases.
+\end{frame}
+
+\begin{frame}{Why Does Linear Regression Fail?}
+\protect\phantomsection\label{why-does-linear-regression-fail}
+Linear Regression assumes a constant slope across all values of X.
+
+\[
+\hat{Y} = \beta_0 + \beta_1 x
+\]
+
+\textbf{In our volcano dataset:}
+
+\begin{itemize}
+\tightlist
+\item
+  Elevation initially increases
+\item
+  It reaches a peak
+\item
+  It decreases
+\item
+  Linear regression only estimates one slope for the whole dataset
+\item
+  Both trends just get cancelled out, and leave us with a single
+  horizontal line
+\end{itemize}
+
+\textbf{Conclusion} A single line cannot capture a relationship that
+changes direction.
+\end{frame}
+
+\begin{frame}{Introducing MARS}
+\protect\phantomsection\label{introducing-mars}
+\textbf{Multivariate Adaptive Regression Splines (MARS) } is a
+regression model that can account for nonlinear relationships.
+
+Unlike ordinary linear regression, MARS:
+
+\begin{itemize}
+\tightlist
+\item
+  Sections off regions using \textbf{knots}
+\item
+  Fits separate slopes into every region
+\item
+  Can automatically determine the points that divide each region
+\item
+  Combines each region into a single function
+\end{itemize}
+
+\textbf{Key idea:} MARS allows us to fit multiple slopes into one, and
+allows it to change where needed.
+\end{frame}
+
+\begin{frame}{Why Use MARS?}
+\protect\phantomsection\label{why-use-mars}
+\begin{itemize}
+\item
+  \textbf{Capture Nonlinear relationships:} We are able to model
+  patterns that simple linear regression can miss
+\item
+  \textbf{Automatic Knot Selection:} MARS automatically identifies the
+  point where relationships change
+\item
+  \textbf{Flexible Modeling:} MARS can capture different slopes and
+  incorporate interactions between predictors
+\item
+  \textbf{Controls overfitting:} Because we use backwards pruning and
+  Generalized Cross Validation (GCV), we can cut back on overly complex
+  models
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Earth Package}
+\protect\phantomsection\label{earth-package}
+The full path is earth → Formula, plotmo → plotrix.
+
+\paragraph{Key arguments.}
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Argument & Default & Effect \\
+\midrule
+\texttt{degree}   & 1            & Max interaction order (1 = additive, 2 = two-way) \\
+\texttt{penalty}  & 2 or 3       & GCV cost per knot; higher $\Rightarrow$ fewer knots \\
+\texttt{pmethod}  & \texttt{"backward"} & Pruning method (\texttt{"none"}, \texttt{"exhaustive"}, \texttt{"cv"}, \dots) \\
+\texttt{nk}       & $\min(200, \max(20, 2p)) + 1$ & Max terms in forward pass ($p$ = no.\ of predictors) \\
+\texttt{nfold}    & 0            & Number of CV folds (0 = no cross-validation) \\
+\texttt{ncross}   & 1            & Times CV is repeated with new folds \\
+\texttt{stratify} & \texttt{TRUE} & Balance response values across folds \\
+\texttt{trace}    & 0            & Console output (1 = overview, 2 = forward, 3 = pruning) \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{frame}
+
+\begin{frame}{What is a Knot?}
+\protect\phantomsection\label{what-is-a-knot}
+A \textbf{knot} is a point where the relationship between X and Y
+changes the slope.
+
+\begin{itemize}
+\tightlist
+\item
+  Knots are the point that divide our regions
+\item
+  Each region has a unique slope
+\item
+  MARS automatically determines where these knots are placed
+\end{itemize}
+
+In our dataset:
+
+Elevation initially increased until it peaked, and then decreased.
+
+So a knot at the peak would allow us to have 2 separate regions with 2
+different slopes.
+\end{frame}
+
+\begin{frame}{Visualizing the Knot}
+\protect\phantomsection\label{visualizing-the-knot}
+\footnotesize
+
+\begin{center}\includegraphics[width=0.75\linewidth]{MARS-Lecture_files/figure-beamer/unnamed-chunk-3-1} \end{center}
+
+\normalsize
+\end{frame}
+
+\begin{frame}{Hinge Functions}
+\protect\phantomsection\label{hinge-functions}
+MARS uses \textbf{hinge functions} to model the slopes within each
+section divided by a knot.
+
+Two hinge functions are created around a knot \(t\):
+
+\[
+h_1(x) = \max(0, t-x)
+\]
+
+\[
+h_2(x) = \max(0, x-t)
+\] Where:
+
+\begin{itemize}
+\tightlist
+\item
+  \(x\) = Predictor Value
+\item
+  \(t\) = Knot location
+\item
+  \(\max()\) = Returns the larger of the two values
+\end{itemize}
+
+\textbf{Key Idea:} Each hinge function is 0 on one side of the knot and
+increases/decreases on the other
+\end{frame}
+
+\begin{frame}{Piecewise Regression}
+\protect\phantomsection\label{piecewise-regression}
+We can break up the MARS function into 2 separate piecewise linear
+models too.
+
+\[ 
+   \hat{y} =
+   \begin{cases}
+   \beta_0 + \beta_1(t-x), & x < t \\[5pt]
+   \beta_0 + \beta_2(x-t), & x \ge t
+   \end{cases}
+\]
+\end{frame}
+
+\begin{frame}{Visualizing Hinge Functions}
+\protect\phantomsection\label{visualizing-hinge-functions}
+\footnotesize
+
+\begin{center}\includegraphics[width=0.9\linewidth]{MARS-Lecture_files/figure-beamer/hinge-1} \end{center}
+
+\normalsize
+\end{frame}
+
+\begin{frame}{Combining Hinge Functions}
+\protect\phantomsection\label{combining-hinge-functions}
+MARS combines multiple hinge functions into one to model the
+relationship between X and Y
+
+\[
+\hat{y} = \beta_0 + \beta_1\max(0,t-x) + \beta_2\max(0,x-t)
+\]
+
+By combining these functions, we can model the separate slopes on each
+side of every knot while keeping the prediction line continuous
+
+\begin{itemize}
+\item
+  \textbf{Left of the knot:} The model has a single linear relationship
+\item
+  \textbf{Right of the knot:} The model has another single linear
+  relationship
+\item
+  \textbf{At the knot:} We can see where the 2 pieces combine to
+  maintain continuity
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Polynomial Regression}
+\protect\phantomsection\label{polynomial-regression}
+Polynomial regression allows to model more complex models past simple
+linearity.
+
+Quadratic Model Formula:
+
+\[
+\hat{y} = \beta_0 + \beta_1x + \beta_2x^2
+\] - \textbf{Linear Regression:} Fits a single line through the data
+
+\begin{itemize}
+\item
+  \textbf{Polynomial Regression:} Fits a curve using higher degree terms
+\item
+  \textbf{Comparison:} We will be comparing to see how polynomial
+  regression, which uses a single curve, compares to MARS, which uses
+  hinge functions to model different regions of the data.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Introducing the Dataset}
+\protect\phantomsection\label{introducing-the-dataset}
+We will use the airquality dataset which has daily weather observations
+from New York City between May and September 1973.
+
+\textbf{Variables:}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{X (Predictor):} Day of observation (1 - 153)
+\item
+  \textbf{Y (Response):} Daily maximum temperature (°F)
+\end{itemize}
+
+\textbf{Goal:} Model how temperature changes over time and compare
+polynomial regression vs MARS.
+
+\footnotesize
+
+\normalsize
+\end{frame}
+
+\begin{frame}{Polynomial Regression vs MARS}
+\protect\phantomsection\label{polynomial-regression-vs-mars}
+\footnotesize
+
+\begin{center}\includegraphics[width=0.6\linewidth]{MARS-Lecture_files/figure-beamer/polynomial_mars-1} \end{center}
+
+\normalsize
+\end{frame}
+
+\begin{frame}{Polynomial Regression vs MARS Results}
+\protect\phantomsection\label{polynomial-regression-vs-mars-results}
+We now evaluate the models using our test data
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{RMSE:} Lower is better.
+\item
+  \textbf{R-squared} Higher is better.
+\end{itemize}
+
+\footnotesize
+
+\begin{tabular}{l|r|r}
+\hline
+Model & RMSE & R\_Squared\\
+\hline
+Polynomial & 6.513547 & 0.4651596\\
+\hline
+MARS & 6.166529 & 0.5206302\\
+\hline
+\end{tabular}
+
+\normalsize
+\end{frame}
+
+\begin{frame}{Why Use MARS?}
+\protect\phantomsection\label{why-use-mars-1}
+\begin{itemize}
+\item
+  \textbf{Capture Nonlinear relationships:} We are able to model
+  patterns that simple linear regression can miss
+\item
+  \textbf{Automatic Knot Selection:} MARS automatically identifies the
+  point where relationships change
+\item
+  \textbf{Flexible Modeling:} MARS can capture different slopes and
+  incorporate interactions between predictors
+\item
+  \textbf{Controls overfitting:} Because we use backwards pruning and
+  Generalized Cross Validation (GCV), we can cut back on overly complex
+  models
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Forward Selection}
+\protect\phantomsection\label{forward-selection}
+\begin{itemize}
+\item
+  \textbf{RSS for hinge pairs:} Starting from an intercept-only model,
+  MARS fits a model with each candidate hinge pair (every predictor ×
+  every candidate knot) and stores its RSS
+\item
+  \textbf{Minimize RSS:} MARS compares these models and keeps the hinge
+  pair with the lowest RSS
+\item
+  \textbf{Repeat:} Using the new model as the base, MARS searches all
+  candidates again and adds the hinge pair that lowers RSS the most
+\item
+  \textbf{Build overfitted model:} This continues until a maximum number
+  of terms is reached or RSS stops improving, deliberately overfitting
+  so the backward pass can prune
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Finding the Best Knot}
+\protect\phantomsection\label{finding-the-best-knot}
+x and t are the observed values of the data
+
+\[
+x = \{x_1, x_2, x_3\}, \qquad t \in \{x_1, x_2, x_3\}
+\]
+
+Build the pairs:
+
+\[
+h_1(x) = \max(0,\, t - x), \qquad h_2(x) = \max(0,\, x - t)
+\]
+
+\[
+\begin{array}{|c|c|c|}
+\hline
+t & \hat{y} = \beta_0 + \beta_1 h_1(x) + \beta_2 h_2(x) & \text{RSS} = \sum_{i=1}^{n}(y_i - \hat{y}_i)^2 \\
+\hline
+x_1 & \beta_0 + \beta_1(x_1 - x)_+ + \beta_2(x - x_1)_+ & \text{RSS}_1 \\
+x_2 & \beta_0 + \beta_1(x_2 - x)_+ + \beta_2(x - x_2)_+ & \text{RSS}_2 \\
+x_3 & \beta_0 + \beta_1(x_3 - x)_+ + \beta_2(x - x_3)_+ & \text{RSS}_3 \\
+\hline
+\end{array}
+\]
+
+MARS selects the knot with the smallest RSS,
+\(t^* = \arg\min_k \text{RSS}_k\), and adds that hinge pair to the
+model.
+\end{frame}
+
+\begin{frame}[fragile]{Building a Complex Model}
+\protect\phantomsection\label{building-a-complex-model}
+\footnotesize
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{sizes  }\OtherTok{\textless{}{-}} \FunctionTok{c}\NormalTok{(}\DecValTok{3}\NormalTok{, }\DecValTok{5}\NormalTok{, }\DecValTok{7}\NormalTok{, }\DecValTok{21}\NormalTok{)   }\CommentTok{\# max terms = intercept + 1, 2, 3, 10 pairs}
+\NormalTok{labels }\OtherTok{\textless{}{-}} \FunctionTok{c}\NormalTok{(}\StringTok{"1 pair max"}\NormalTok{, }\StringTok{"2 pairs max"}\NormalTok{, }\StringTok{"3 pairs max"}\NormalTok{, }\StringTok{"10 pairs max"}\NormalTok{)}
+\NormalTok{yl     }\OtherTok{\textless{}{-}} \FunctionTok{range}\NormalTok{(volc}\SpecialCharTok{$}\NormalTok{y) }\SpecialCharTok{+} \FunctionTok{c}\NormalTok{(}\SpecialCharTok{{-}}\DecValTok{10}\NormalTok{, }\DecValTok{10}\NormalTok{)}
+
+\FunctionTok{par}\NormalTok{(}\AttributeTok{mfrow =} \FunctionTok{c}\NormalTok{(}\DecValTok{1}\NormalTok{, }\DecValTok{4}\NormalTok{), }\AttributeTok{mar =} \FunctionTok{c}\NormalTok{(}\DecValTok{4}\NormalTok{, }\DecValTok{4}\NormalTok{, }\DecValTok{3}\NormalTok{, }\DecValTok{1}\NormalTok{))}
+\ControlFlowTok{for}\NormalTok{ (k }\ControlFlowTok{in} \FunctionTok{seq\_along}\NormalTok{(sizes)) \{}
+  \CommentTok{\# forward pass only: no pruning, keep adding until nk terms}
+\NormalTok{  fit   }\OtherTok{\textless{}{-}} \FunctionTok{earth}\NormalTok{(y }\SpecialCharTok{\textasciitilde{}}\NormalTok{ x, }\AttributeTok{data =}\NormalTok{ volc, }\AttributeTok{nk =}\NormalTok{ sizes[k], }\AttributeTok{thresh =} \DecValTok{0}\NormalTok{, }\AttributeTok{pmethod =} \StringTok{"none"}\NormalTok{)}
+\NormalTok{  knots }\OtherTok{\textless{}{-}}\NormalTok{ fit}\SpecialCharTok{$}\NormalTok{cuts[fit}\SpecialCharTok{$}\NormalTok{selected.terms[}\SpecialCharTok{{-}}\DecValTok{1}\NormalTok{], }\StringTok{"x"}\NormalTok{]}
+  
+  \FunctionTok{plot}\NormalTok{(volc}\SpecialCharTok{$}\NormalTok{x, volc}\SpecialCharTok{$}\NormalTok{y, }\AttributeTok{pch =} \DecValTok{16}\NormalTok{, }\AttributeTok{cex =} \FloatTok{0.6}\NormalTok{, }\AttributeTok{col =} \StringTok{"gray60"}\NormalTok{,}
+       \AttributeTok{xlab =} \StringTok{"Column"}\NormalTok{, }\AttributeTok{ylab =} \StringTok{"Height"}\NormalTok{, }\AttributeTok{ylim =}\NormalTok{ yl,}
+       \AttributeTok{main =} \FunctionTok{paste0}\NormalTok{(labels[k], }\StringTok{"}\SpecialCharTok{\textbackslash{}n}\StringTok{RSS = "}\NormalTok{, }\FunctionTok{round}\NormalTok{(fit}\SpecialCharTok{$}\NormalTok{rss, }\DecValTok{1}\NormalTok{)))}
+  \FunctionTok{abline}\NormalTok{(}\AttributeTok{v =} \FunctionTok{unique}\NormalTok{(knots), }\AttributeTok{col =} \StringTok{"red"}\NormalTok{, }\AttributeTok{lty =} \DecValTok{2}\NormalTok{)}
+  \FunctionTok{lines}\NormalTok{(volc}\SpecialCharTok{$}\NormalTok{x, }\FunctionTok{predict}\NormalTok{(fit), }\AttributeTok{col =} \StringTok{"blue"}\NormalTok{, }\AttributeTok{lwd =} \DecValTok{3}\NormalTok{)}
+\NormalTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+\normalsize
+
+\normalsize
+\end{frame}
+
+\begin{frame}{Building a Complex Model: Output}
+\protect\phantomsection\label{building-a-complex-model-output}
+\footnotesize
+
+\includegraphics[width=1\linewidth]{MARS-Lecture_files/figure-beamer/more-hinges-plot-1}
+
+\normalsize
+
+\begin{itemize}
+\tightlist
+\item
+  Each new hinge pair adds a knot (red) where the slope can change
+\item
+  RSS decreases with every pair added
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{The Problem of Overfitting}
+\protect\phantomsection\label{the-problem-of-overfitting}
+\scriptsize
+
+\footnotesize
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{set.seed}\NormalTok{(}\DecValTok{4654}\NormalTok{)}
+\NormalTok{noisy   }\OtherTok{\textless{}{-}}\NormalTok{ volc}
+\NormalTok{noisy}\SpecialCharTok{$}\NormalTok{y }\OtherTok{\textless{}{-}}\NormalTok{ volc}\SpecialCharTok{$}\NormalTok{y }\SpecialCharTok{+} \FunctionTok{rnorm}\NormalTok{(}\FunctionTok{nrow}\NormalTok{(volc), }\DecValTok{0}\NormalTok{, }\DecValTok{5}\NormalTok{)   }\CommentTok{\# add noise}
+
+\NormalTok{good }\OtherTok{\textless{}{-}} \FunctionTok{earth}\NormalTok{(y }\SpecialCharTok{\textasciitilde{}}\NormalTok{ x, }\AttributeTok{data =}\NormalTok{ noisy, }\AttributeTok{nk =} \DecValTok{41}\NormalTok{, }\AttributeTok{thresh =} \DecValTok{0}\NormalTok{,}
+              \AttributeTok{minspan =} \DecValTok{1}\NormalTok{, }\AttributeTok{endspan =} \DecValTok{1}\NormalTok{)                     }\CommentTok{\# pruned}
+\NormalTok{over }\OtherTok{\textless{}{-}} \FunctionTok{earth}\NormalTok{(y }\SpecialCharTok{\textasciitilde{}}\NormalTok{ x, }\AttributeTok{data =}\NormalTok{ noisy, }\AttributeTok{nk =} \DecValTok{41}\NormalTok{, }\AttributeTok{thresh =} \DecValTok{0}\NormalTok{,}
+              \AttributeTok{minspan =} \DecValTok{1}\NormalTok{, }\AttributeTok{endspan =} \DecValTok{1}\NormalTok{, }\AttributeTok{pmethod =} \StringTok{"none"}\NormalTok{)   }\CommentTok{\# no pruning}
+
+\NormalTok{show\_fit }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(f, name, col) \{}
+\NormalTok{  mse }\OtherTok{\textless{}{-}} \FunctionTok{mean}\NormalTok{((}\FunctionTok{predict}\NormalTok{(f, volc) }\SpecialCharTok{{-}}\NormalTok{ volc}\SpecialCharTok{$}\NormalTok{y)}\SpecialCharTok{\^{}}\DecValTok{2}\NormalTok{)              }\CommentTok{\# vs. true heights}
+  \FunctionTok{plot}\NormalTok{(noisy}\SpecialCharTok{$}\NormalTok{x, noisy}\SpecialCharTok{$}\NormalTok{y, }\AttributeTok{pch =} \DecValTok{16}\NormalTok{, }\AttributeTok{cex =} \FloatTok{0.6}\NormalTok{, }\AttributeTok{col =} \StringTok{"gray60"}\NormalTok{,}
+       \AttributeTok{xlab =} \StringTok{"Column"}\NormalTok{, }\AttributeTok{ylab =} \StringTok{"Height"}\NormalTok{,}
+       \AttributeTok{main =} \FunctionTok{sprintf}\NormalTok{(}\StringTok{"\%s: \%d hinges}\SpecialCharTok{\textbackslash{}n}\StringTok{RSS = \%.0f, True MSE = \%.1f"}\NormalTok{,}
+\NormalTok{                      name, }\FunctionTok{length}\NormalTok{(f}\SpecialCharTok{$}\NormalTok{selected.terms) }\SpecialCharTok{{-}} \DecValTok{1}\NormalTok{, f}\SpecialCharTok{$}\NormalTok{rss, mse))}
+  \FunctionTok{lines}\NormalTok{(volc}\SpecialCharTok{$}\NormalTok{x, }\FunctionTok{predict}\NormalTok{(f), }\AttributeTok{col =}\NormalTok{ col, }\AttributeTok{lwd =} \DecValTok{3}\NormalTok{)}
+\NormalTok{\}}
+
+\FunctionTok{par}\NormalTok{(}\AttributeTok{mfrow =} \FunctionTok{c}\NormalTok{(}\DecValTok{1}\NormalTok{, }\DecValTok{2}\NormalTok{))}
+\FunctionTok{show\_fit}\NormalTok{(good, }\StringTok{"Pruned"}\NormalTok{,  }\StringTok{"blue"}\NormalTok{)}
+\FunctionTok{show\_fit}\NormalTok{(over, }\StringTok{"Overfit"}\NormalTok{, }\StringTok{"red"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\normalsize \normalsize
+\end{frame}
+
+\begin{frame}{The Problem of Overfitting: Output}
+\protect\phantomsection\label{the-problem-of-overfitting-output}
+\footnotesize
+
+\includegraphics[width=1\linewidth]{MARS-Lecture_files/figure-beamer/overfit-plot-1}
+
+\normalsize
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Overfit model:} many extra hinges bend to follow random noise,
+  not the volcano's shape
+\item
+  \textbf{Lower training RSS, but higher error against the true heights}
+\item
+  \textbf{Pruned model:} fewer hinges capture the real shape and ignore
+  the noise
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Backwards Pruning}
+\protect\phantomsection\label{backwards-pruning}
+\begin{itemize}
+\item
+  \textbf{Remove each term:} Starting from the overfit forward model,
+  MARS builds a set of new models, each with one term removed (the
+  intercept is never removed)
+\item
+  \textbf{Compare RSS:} It keeps the model whose removed term causes the
+  smallest increase in RSS
+\item
+  \textbf{Save and repeat:} The chosen model is saved, and the process
+  repeats from it, removing one term at a time until only the intercept
+  remains
+\item
+  \textbf{Pruned model:} MARS computes the GCV of the saved model at
+  each size and selects the one with the lowest GCV
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Backwards Pruning Cont.}
+\protect\phantomsection\label{backwards-pruning-cont.}
+\[
+\begin{array}{|c|c|c|c|}
+\hline
+\text{Size} & \text{Candidate model} & \Delta\text{RSS} & \text{GCV (winner)} \\
+\hline
+M & \beta_0 + \beta_1(t_1-x)_+ + \beta_2(x-t_1)_+ + \beta_3(t_2-x)_+ & 0 & \text{GCV}_M \\
+\hline
+    & \mathbf{\beta_0 + \beta_1(t_1-x)_+ + \beta_2(x-t_1)_+} & \mathbf{\Delta_1} & \\
+M-1 & \beta_0 + \beta_1(t_1-x)_+ + \beta_3(t_2-x)_+ & \Delta_2 & \text{GCV}_{M-1} \\
+    & \beta_0 + \beta_2(x-t_1)_+ + \beta_3(t_2-x)_+ & \Delta_3 & \\
+\hline
+M-2 & \mathbf{\beta_0 + \beta_1(t_1-x)_+} & \mathbf{\Delta_4} & \text{GCV}_{M-2} \\
+    & \beta_0 + \beta_2(x-t_1)_+ & \Delta_5 & \\
+\hline
+M-3 & \beta_0 \ \text{(intercept only)} & \Delta_6 & \text{GCV}_{M-3} \\
+\hline
+\end{array}
+\]
+\end{frame}
+
+\begin{frame}{Generalized Cross-Validation (GCV)}
+\protect\phantomsection\label{generalized-cross-validation-gcv}
+\[
+\mathrm{GCV}(M) = \frac{\mathrm{RSS}(M)}{n\left(1 - \frac{C(M)}{n}\right)^2},
+\qquad
+C(M) = M + d\,K
+\] \noindent where
+
+\begin{itemize}
+  \item $n$ is the number of observations,
+  \item $M$ is the number of terms (coefficients) in the model, including the intercept,
+  \item $K$ is the number of distinct knots in the model,
+  \item $d$ is the penalty per knot, typically $d = 2$ for additive models and $d = 3$ when interactions are allowed,
+  \item $\mathrm{RSS}(M) = \sum_{i=1}^{n}\left(y_i - \hat{f}_M(x_i)\right)^2$ is the residual sum of squares,
+  \item $\hat{f}_M(x) = \beta_0 + \sum_{m=1}^{M-1} \beta_m B_m(x)$ is the fitted MARS model, where each basis function $B_m(x)$ is a hinge function or a product of hinge functions,
+  \item $C(M) = M + dK$ is the effective number of parameters.
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{How GCV finds the optimal model size}
+\protect\phantomsection\label{how-gcv-finds-the-optimal-model-size}
+\footnotesize
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{n }\OtherTok{\textless{}{-}} \FunctionTok{nrow}\NormalTok{(good}\SpecialCharTok{$}\NormalTok{bx)}
+
+\NormalTok{rss }\OtherTok{\textless{}{-}}\NormalTok{ good}\SpecialCharTok{$}\NormalTok{rss.per.subset }\SpecialCharTok{/}\NormalTok{ n}
+\NormalTok{gcv }\OtherTok{\textless{}{-}}\NormalTok{ good}\SpecialCharTok{$}\NormalTok{gcv.per.subset}
+
+\NormalTok{k }\OtherTok{=} \FunctionTok{seq\_along}\NormalTok{(gcv) }\CommentTok{\# vector of 1 to len(gcv)}
+\NormalTok{i }\OtherTok{=} \DecValTok{1}\SpecialCharTok{:}\FunctionTok{length}\NormalTok{(k)}
+\NormalTok{best }\OtherTok{\textless{}{-}} \FunctionTok{which.min}\NormalTok{(gcv)}
+
+\FunctionTok{plot}\NormalTok{(k[i], rss[i], }\AttributeTok{type =} \StringTok{"b"}\NormalTok{, }\AttributeTok{col =} \StringTok{"blue"}\NormalTok{, }\AttributeTok{lwd =} \DecValTok{2}\NormalTok{,}
+     \AttributeTok{ylim =} \FunctionTok{range}\NormalTok{(}\FunctionTok{c}\NormalTok{(}\DecValTok{0}\NormalTok{, }\DecValTok{200}\NormalTok{), }\AttributeTok{finite =} \ConstantTok{TRUE}\NormalTok{),}
+     \AttributeTok{xlab =} \StringTok{"Number of Model Terms"}\NormalTok{,}
+     \AttributeTok{ylab =} \StringTok{"Error"}\NormalTok{,}
+     \AttributeTok{main =} \StringTok{"Training Error vs GCV"}\NormalTok{)}
+
+\FunctionTok{lines}\NormalTok{(k, gcv, }\AttributeTok{type =} \StringTok{"b"}\NormalTok{, }\AttributeTok{col =} \StringTok{"red"}\NormalTok{, }\AttributeTok{lwd =} \DecValTok{2}\NormalTok{)}
+\FunctionTok{abline}\NormalTok{(}\AttributeTok{v =}\NormalTok{ best, }\AttributeTok{col =} \StringTok{"darkgreen"}\NormalTok{, }\AttributeTok{lty =} \DecValTok{2}\NormalTok{)}
+
+\FunctionTok{legend}\NormalTok{(}\StringTok{"topright"}\NormalTok{,}
+       \AttributeTok{legend =} \FunctionTok{c}\NormalTok{(}\StringTok{"RSS / n"}\NormalTok{, }\StringTok{"GCV"}\NormalTok{, }\StringTok{"Optimal Model"}\NormalTok{),}
+       \AttributeTok{col =} \FunctionTok{c}\NormalTok{(}\StringTok{"blue"}\NormalTok{, }\StringTok{"red"}\NormalTok{, }\StringTok{"darkgreen"}\NormalTok{),}
+       \AttributeTok{lty =} \FunctionTok{c}\NormalTok{(}\DecValTok{1}\NormalTok{, }\DecValTok{1}\NormalTok{, }\DecValTok{2}\NormalTok{))}
+\end{Highlighting}
+\end{Shaded}
+
+\normalsize
+\end{frame}
+
+\begin{frame}{How GCV finds the optimal model size: Output}
+\protect\phantomsection\label{how-gcv-finds-the-optimal-model-size-output}
+\footnotesize
+
+\includegraphics[width=1\linewidth]{MARS-Lecture_files/figure-beamer/gcv_optimal_size-plot-1}
+
+\normalsize
+\end{frame}
+
+\begin{frame}{GCV versus K-Fold Cross-Validation}
+\protect\phantomsection\label{gcv-versus-k-fold-cross-validation}
+Both methods aim to estimate prediction error on unseen data. \[
+\renewcommand{\arraystretch}{1.4}
+\begin{array}{|c|c|}
+\hline
+\textbf{K-Fold Cross-Validation} & \textbf{Generalized Cross-Validation} \\
+\hline
+\text{Partitions data into } K \text{ folds} & \text{Uses the entire training dataset} \\
+\text{Repeatedly refits the model} & \text{Uses a closed-form expression} \\
+\text{Measures held-out prediction error} & \text{Approximates prediction error} \\
+\text{No explicit complexity penalty} & \text{Penalizes complexity through } C(M) \\
+\text{More computationally expensive} & \text{More computationally efficient} \\
+\hline
+\end{array}
+\]
+
+\textbf{Why does MARS default to GCV?}
+
+\begin{itemize}
+ \item Avoids repeating training cycles
+ \item Penalizes complexity introduced by basis functions and knots
+ \item Efficiently selects the optimal model size
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{MARS with Multiple Predictors}
+\protect\phantomsection\label{mars-with-multiple-predictors}
+We now introduce Solar.R (Solar radiation in watts per square meter) and
+Wind Speed as predictors.
+
+\footnotesize
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{colSums}\NormalTok{(}\FunctionTok{is.na}\NormalTok{(weather[, }\FunctionTok{c}\NormalTok{(}\StringTok{"Temp"}\NormalTok{, }\StringTok{"DayIndex"}\NormalTok{, }\StringTok{"Solar.R"}\NormalTok{, }\StringTok{"Wind"}\NormalTok{)]))}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##     Temp DayIndex  Solar.R     Wind 
+##        0        0        7        0
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{weather\_multi }\OtherTok{\textless{}{-}} \FunctionTok{na.omit}\NormalTok{(}
+\NormalTok{  weather[, }\FunctionTok{c}\NormalTok{(}\StringTok{"Temp"}\NormalTok{, }\StringTok{"DayIndex"}\NormalTok{, }\StringTok{"Solar.R"}\NormalTok{, }\StringTok{"Wind"}\NormalTok{)]}
+\NormalTok{)}
+\NormalTok{mars\_multi }\OtherTok{\textless{}{-}} \FunctionTok{earth}\NormalTok{(Temp }\SpecialCharTok{\textasciitilde{}}\NormalTok{ DayIndex }\SpecialCharTok{+}\NormalTok{ Solar.R }\SpecialCharTok{+}\NormalTok{ Wind , }\AttributeTok{data =}\NormalTok{ weather\_multi)}
+
+\FunctionTok{coef}\NormalTok{(mars\_multi)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##     (Intercept) h(DayIndex-123) h(123-DayIndex)  h(149-Solar.R)  h(DayIndex-40) 
+##     26.76026827     -5.59552037      0.35678471     -0.04574578     -2.47974921 
+##    h(Wind-10.3) h(DayIndex-118) h(DayIndex-133)  h(DayIndex-19)  h(DayIndex-50) 
+##     -0.55113824      3.17394465      1.98684359      1.50556485      2.10230056 
+##  h(DayIndex-65) 
+##     -0.84145525
+\end{verbatim}
+
+\normalsize
+
+Our fitted addictive model is: \[
+\hat y=\beta_{intercept}+f_{DayIndex}(x_1)+f_{Solar.R}(x_2)+f_{Wind}(x_3)
+\]
+
+Where \emph{Day Index} has 8 hinge functons, Solar.R, Wind, and the
+intercept have 1 hinge function.
+
+\textbf{Key Observation:} MARS automatically determines how many hinge
+functions each predictor needs
+\end{frame}
+
+\begin{frame}[fragile]{Modeling Interactions}
+\protect\phantomsection\label{modeling-interactions}
+An interaction happens when the effect of one predictor on the response
+depends on the value of another predictor. MARS models interactions by
+multiplying hinge functions from different predictors.
+
+Example: \[
+B_m(\mathbf{x})=(x_1-t_1)_+(x_2-t_2)_+
+\]
+
+\footnotesize
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{mars\_interaction }\OtherTok{\textless{}{-}} \FunctionTok{earth}\NormalTok{(Temp }\SpecialCharTok{\textasciitilde{}}\NormalTok{ DayIndex }\SpecialCharTok{+}\NormalTok{ Solar.R }\SpecialCharTok{+}\NormalTok{ Wind, }
+                          \AttributeTok{data =}\NormalTok{ weather\_multi,}
+                          \AttributeTok{degree =} \DecValTok{2}\NormalTok{)}
+\FunctionTok{coef}\NormalTok{(mars\_interaction)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##                      (Intercept)                  h(DayIndex-123) 
+##                     73.876327802                     -0.456393561 
+## h(123-DayIndex) * h(Solar.R-220)                   h(DayIndex-40) 
+##                     -0.001960812                     -3.221624512 
+##    h(DayIndex-40) * h(10.9-Wind)  h(DayIndex-40) * h(Solar.R-139) 
+##                      0.015119863                     -0.001331234 
+##                   h(Solar.R-255)                   h(255-Solar.R) 
+##                      0.197084693                     -0.066217309 
+##                   h(DayIndex-24)                   h(DayIndex-45) 
+##                      1.184891248                      2.364281517 
+##                   h(DayIndex-70) 
+##                     -0.288522759
+\end{verbatim}
+
+\normalsize \textbf{Key Observation:} Setting \texttt{degree\ =\ 2}
+allows MARS to model joint relationships between predictors rather than
+purely addictive models.
+\end{frame}
+
+\begin{frame}{Time Complexity of MARS}
+\protect\phantomsection\label{time-complexity-of-mars}
+Let \(n\) be the number of observations, \(p\) be the number of
+predictors, and \(M\) maximum number of basis functions.
+
+No interactions: \(O(Mnp)\) Interactions: \(O(M^{2}np)\)
+
+\begin{itemize}
+\item Forward Selection: Cost increases as more predictors *p* and interactions *M*
+are introduced
+\item Backward Pruning: Canditae search remains at $O(M^2)$ since it operates on
+existing basis functions
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Our Real World Dataset}
+\protect\phantomsection\label{our-real-world-dataset}
+We introduce USDA Tree Dataset
+
+The dataset was constructed by combing five datasets including
+\texttt{VA\_PLOT.csv}, \texttt{VA\_COND.csv} and \texttt{VA\_TREE.csv}
+
+Observations: Individual trees Response: Tree height Tree
+characteristics, forest conditions, and geographic characteristics
+
+\textbf{Objective:} We use MARS to select candidate predictors and their
+hinge functions
+\end{frame}
+
+\begin{frame}{Research Question}
+\protect\phantomsection\label{research-question}
+Can MARS accurately predict tree height using tree and environmental
+characteristics while capturing nonlinear relationships and
+interactions?
+\end{frame}
+
+\begin{frame}[fragile]{Data Preparation}
+\protect\phantomsection\label{data-preparation}
+\footnotesize
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{fia }\OtherTok{\textless{}{-}} \FunctionTok{read.csv}\NormalTok{(}\StringTok{"./Data/fia\_model.csv"}\NormalTok{)}
+\NormalTok{var\_types\_left }\OtherTok{\textless{}{-}} \FunctionTok{data.frame}\NormalTok{(}
+  \AttributeTok{variable =} \FunctionTok{c}\NormalTok{(}\StringTok{"tree\_height"}\NormalTok{, }\StringTok{"diameter"}\NormalTok{, }\StringTok{"tree\_height\_to\_crown"}\NormalTok{,}
+               \StringTok{"light\_position\_to\_neighbors"}\NormalTok{, }\StringTok{"Species"}\NormalTok{, }\StringTok{"Group\_Code"}\NormalTok{,}
+               \StringTok{"TREECLCD"}\NormalTok{, }\StringTok{"damage\_type"}\NormalTok{, }\StringTok{"elevation"}\NormalTok{, }\StringTok{"latitude"}\NormalTok{),}
+  \AttributeTok{type =} \FunctionTok{c}\NormalTok{(}\StringTok{"Response"}\NormalTok{, }\StringTok{"Numerical"}\NormalTok{, }\StringTok{"Numerical"}\NormalTok{, }\StringTok{"Categorical"}\NormalTok{, }\StringTok{"Categorical"}\NormalTok{,}
+           \StringTok{"Categorical"}\NormalTok{, }\StringTok{"Categorical"}\NormalTok{, }\StringTok{"Categorical"}\NormalTok{, }\StringTok{"Numerical"}\NormalTok{, }\StringTok{"Numerical"}\NormalTok{),}
+  \AttributeTok{relationship =} \FunctionTok{c}\NormalTok{(}\StringTok{"—"}\NormalTok{, }\StringTok{"Nonlinear"}\NormalTok{, }\StringTok{"Linear"}\NormalTok{, }\StringTok{"Linear"}\NormalTok{, }\StringTok{"Linear"}\NormalTok{,}
+                   \StringTok{"Linear"}\NormalTok{, }\StringTok{"Linear"}\NormalTok{, }\StringTok{"Linear"}\NormalTok{, }\StringTok{"Linear"}\NormalTok{, }\StringTok{"Linear"}\NormalTok{)}
+\NormalTok{)}
+
+\NormalTok{var\_types\_right }\OtherTok{\textless{}{-}} \FunctionTok{data.frame}\NormalTok{(}
+  \AttributeTok{variable =} \FunctionTok{c}\NormalTok{(}\StringTok{"longitude"}\NormalTok{, }\StringTok{"year\_measured"}\NormalTok{, }\StringTok{"SLOPE"}\NormalTok{, }\StringTok{"Slope\_direction"}\NormalTok{,}
+               \StringTok{"PHYSCLCD"}\NormalTok{, }\StringTok{"forest\_type"}\NormalTok{, }\StringTok{"age"}\NormalTok{, }\StringTok{"potential\_growth"}\NormalTok{,}
+               \StringTok{"live\_basal\_area"}\NormalTok{, }\StringTok{"stand\_size"}\NormalTok{),}
+  \AttributeTok{type =} \FunctionTok{c}\NormalTok{(}\StringTok{"Numerical"}\NormalTok{, }\StringTok{"Numerical"}\NormalTok{, }\StringTok{"Numerical"}\NormalTok{, }\StringTok{"Numerical"}\NormalTok{, }\StringTok{"Categorical"}\NormalTok{,}
+           \StringTok{"Categorical"}\NormalTok{, }\StringTok{"Numerical"}\NormalTok{, }\StringTok{"Categorical"}\NormalTok{, }\StringTok{"Numerical"}\NormalTok{, }\StringTok{"Categorical"}\NormalTok{),}
+  \AttributeTok{relationship =} \FunctionTok{c}\NormalTok{(}\StringTok{"Linear"}\NormalTok{, }\StringTok{"Linear"}\NormalTok{, }\StringTok{"Linear"}\NormalTok{, }\StringTok{"Linear"}\NormalTok{, }\StringTok{"Linear"}\NormalTok{,}
+                   \StringTok{"Linear"}\NormalTok{, }\StringTok{"Nonlinear"}\NormalTok{, }\StringTok{"Linear"}\NormalTok{, }\StringTok{"Nonlinear"}\NormalTok{, }\StringTok{"Linear"}\NormalTok{)}
+\NormalTok{)}
+\NormalTok{knitr}\SpecialCharTok{::}\FunctionTok{kables}\NormalTok{(}\FunctionTok{list}\NormalTok{(knitr}\SpecialCharTok{::}\FunctionTok{kable}\NormalTok{(var\_types\_left), knitr}\SpecialCharTok{::}\FunctionTok{kable}\NormalTok{(var\_types\_right)))}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{table}
+
+\begin{tabular}{l|l|l}
+\hline
+variable & type & relationship\\
+\hline
+tree\_height & Response & —\\
+\hline
+diameter & Numerical & Nonlinear\\
+\hline
+tree\_height\_to\_crown & Numerical & Linear\\
+\hline
+light\_position\_to\_neighbors & Categorical & Linear\\
+\hline
+Species & Categorical & Linear\\
+\hline
+Group\_Code & Categorical & Linear\\
+\hline
+TREECLCD & Categorical & Linear\\
+\hline
+damage\_type & Categorical & Linear\\
+\hline
+elevation & Numerical & Linear\\
+\hline
+latitude & Numerical & Linear\\
+\hline
+\end{tabular}
+\begin{tabular}{l|l|l}
+\hline
+variable & type & relationship\\
+\hline
+longitude & Numerical & Linear\\
+\hline
+year\_measured & Numerical & Linear\\
+\hline
+SLOPE & Numerical & Linear\\
+\hline
+Slope\_direction & Numerical & Linear\\
+\hline
+PHYSCLCD & Categorical & Linear\\
+\hline
+forest\_type & Categorical & Linear\\
+\hline
+age & Numerical & Nonlinear\\
+\hline
+potential\_growth & Categorical & Linear\\
+\hline
+live\_basal\_area & Numerical & Nonlinear\\
+\hline
+stand\_size & Categorical & Linear\\
+\hline
+\end{tabular}
+\end{table}
+
+\normalsize
+
+\begin{itemize}
+\item 
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Exploratory Data Analysis}
+\protect\phantomsection\label{exploratory-data-analysis}
+Create a pair scatterplot of distributions to show evidence of
+non-linearity within the variables
+\end{frame}
+
+\begin{frame}{Train/Test Strategy}
+\protect\phantomsection\label{traintest-strategy}
+\footnotesize
+
+\normalsize
+
+show splits and strategy
+\end{frame}
+
+\begin{frame}[fragile]{MARS Implementation}
+\protect\phantomsection\label{mars-implementation}
+\footnotesize
+
+\begin{verbatim}
+## Call: earth(formula=tree_height~., data=train, pmethod="backward", degree=1,
+##             penalty=3, nk=50)
+## 
+##                                  coefficients
+## (Intercept)                         75.094180
+## Species621                           6.951538
+## h(12.8-diameter)                    -3.699212
+## h(diameter-12.8)                     1.742201
+## h(20-tree_height_to_cron)            0.044863
+## h(tree_height_to_cron-20)           -0.252590
+## h(3-light_position_to_neighbors)    -0.454157
+## h(light_position_to_neighbors-3)    -1.968162
+## h(3-Group_Code)                      5.875940
+## h(Group_Code-3)                      0.368950
+## h(Group_Code-33)                    -0.719160
+## h(3-TREECLCD)                        6.827498
+## h(TREECLCD-3)                       -9.490553
+## h(2025-year_measured)               -0.199727
+## h(year_measured-2025)               -4.253865
+## h(21-physiographic_class)           -0.472401
+## h(physiographic_class-21)           -0.267813
+## h(31-age)                           -0.516306
+## h(age-31)                            0.020008
+## h(5-potention_growth)                1.121525
+## h(potention_growth-5)               -4.087304
+## h(259.097-live_basal_area)          -0.031799
+## h(live_basal_area-259.097)          -0.020801
+## 
+## Selected 23 of 23 terms, and 11 of 126 predictors
+## Termination condition: RSq changed by less than 0.001 at 23 terms
+## Importance: diameter, tree_height_to_cron, Species621, TREECLCD, age, ...
+## Number of terms at each degree of interaction: 1 22 (additive model)
+## GCV 96.63445    RSS 7693652    GRSq 0.7524063    RSq 0.7527478
+\end{verbatim}
+
+\normalsize
+\end{frame}
+
+\begin{frame}{MARS Results}
+\protect\phantomsection\label{mars-results}
+Show the selected knots, important variables, fitted relationships, and
+domain specific interpretation
+\end{frame}
+
+\begin{frame}{MARS vs.~Baseline Regression}
+\protect\phantomsection\label{mars-vs.-baseline-regression}
+Compare the performance
+\end{frame}
+
+\begin{frame}{Limitations of MARS}
+\protect\phantomsection\label{limitations-of-mars}
+Overfitting, noisy data, computational complexity extrapolations, and
+situations where a simple model is better.
+\end{frame}
+
+\begin{frame}{Key Takeaways}
+\protect\phantomsection\label{key-takeaways}
+Show the conclusion
+\end{frame}
+
+\begin{frame}{References}
+\protect\phantomsection\label{references}
+\end{frame}
+
+\begin{frame}[fragile]{appendix}
+\protect\phantomsection\label{appendix}
+\begin{verbatim}
+# CN / PLT_CN are long ID numbers: read as text so they match exactly in joins
+trees <- read.csv("VA_TREE.csv", colClasses = c(CN = "character", PLT_CN = "character"))
+plot  <- read.csv("VA_PLOT.csv", colClasses = c(CN = "character"))
+cond  <- read.csv("VA_COND.csv", colClasses = c(CN = "character", PLT_CN = "character"))
+
+dim(trees); dim(plot); dim(cond)
+
+# ---- 1. Clean PLOT: sampled forest plots, most recent visit only ------------
+plot_clean <- plot %>%
+  filter(PLOT_STATUS_CD == 1) %>%                    # 1 = sampled, forest present
+  group_by(STATECD, UNITCD, COUNTYCD, PLOT) %>%      # same physical plot over time
+  slice_max(MEASYEAR, n = 1, with_ties = FALSE) %>%  # keep latest visit
+  ungroup() %>%
+  select(PLT_CN = CN, MEASYEAR, ELEV, LAT, LON)
+
+# ---- 2. Clean COND: accessible forest land only ------------------------------
+cond_clean <- cond %>%
+  filter(COND_STATUS_CD == 1) %>%                    # 1 = accessible forest land
+  select(PLT_CN, CONDID, SLOPE, ASPECT, PHYSCLCD, FORTYPCD,
+         STDAGE, SITECLCD, BALIVE, STDSZCD)
+
+# ---- 3. Clean TREE: live, field-measured, unbroken, standard-size trees -----
+trees_clean <- trees %>%
+  filter(STATUSCD == 1,                     # 1 = live
+         HTCD == 1,                         # 1 = height measured in field
+         !is.na(HT), !is.na(ACTUALHT),
+         HT == ACTUALHT,                    # no broken top
+         DIA >= 5,                          # subplot trees (>= 5 in.)
+         HT > 0) %>%
+  select(PLT_CN, CONDID, HT, DIA, CR, CCLCD, SPCD, SPGRPCD, TREECLCD, AGENTCD)
+
+# ---- 4. Merge ---------------------------------------------------------------
+fia <- trees_clean %>%
+  inner_join(plot_clean, by = "PLT_CN") %>%              # latest visits only
+  inner_join(cond_clean, by = c("PLT_CN", "CONDID"))
+
+cat("Trees after merge:", nrow(fia), "\n")
+
+# ---- 5. Post-merge cleaning + recoding --------------------------------------
+fia <- fia %>%
+  # implausible height (ft) / diameter (ft) combinations
+  mutate(hd_ratio = HT / (DIA / 12)) %>%
+  filter(hd_ratio > 10, hd_ratio < 200) %>%
+  # ASPECT is circular (0 = 360 = north) -> northness: 1 north, -1 south
+  mutate(northness = cos(ASPECT * pi / 180)) %>%
+  # AGENTCD: missing/0 = no damage
+  mutate(AGENTCD = if_else(is.na(AGENTCD), 0L, as.integer(AGENTCD))) %>%
+  # lump rare species and forest types (< 50 trees) into OTHER
+  add_count(SPCD, name = "n_spcd") %>%
+  mutate(SPCD = if_else(n_spcd >= 50, as.character(SPCD), "OTHER")) %>%
+  add_count(FORTYPCD, name = "n_fortyp") %>%
+  mutate(FORTYPCD = if_else(n_fortyp >= 50, as.character(FORTYPCD), "OTHER"))
+
+# ---- 6. Final modeling table (all NAs dropped) -------------------------------
+fia_model <- fia %>%
+  select(HT,                                                   # response
+         DIA, CR, CCLCD, SPCD, SPGRPCD, TREECLCD, AGENTCD,     # TREE (7)
+         ELEV, LAT, LON, MEASYEAR,                             # PLOT (4)
+         SLOPE, northness, PHYSCLCD, FORTYPCD, STDAGE,         # COND (8)
+         SITECLCD, BALIVE, STDSZCD,
+         PLT_CN) %>%                                           # ID for split only
+  na.omit() %>%
+  mutate(across(c(CCLCD, SPCD, SPGRPCD, TREECLCD, AGENTCD,
+                  PHYSCLCD, FORTYPCD, STDSZCD), as.factor))
+
+# ---- 7. Checks --------------------------------------------------------------
+cat("Trees before NA drop:", nrow(fia), "\n")
+cat("Trees in final table:", nrow(fia_model), "\n")
+cat("Predictors:", ncol(fia_model) - 2, "\n")
+colSums(is.na(fia[, c("CR", "CCLCD", "STDAGE", "SITECLCD", "BALIVE", "ELEV", "SLOPE")]))
+
+table(fia_model$CCLCD)
+table(fia_model$TREECLCD)
+table(fia_model$AGENTCD)
+table(fia_model$PHYSCLCD)
+table(fia_model$STDSZCD)
+summary(fia_model[, c("HT", "DIA", "CR", "ELEV", "STDAGE", "BALIVE")])
+
+fia_model['HT'] = 'Tree Height'
+fia <- fia %>%
+  rename(tree_height = HT,
+         diameter = DIA,
+         tree_height_to_cron = CR,
+         light_position_to_neighbors = CCLCD,
+         Species = SPCD,
+         Group_Code = SPGRPCD,
+         damage_type = AGENTCD,
+         elevation = ELEV,
+         latitude = LAT,
+         longitude = LON,
+         year_measured = MEASYEAR,
+         Slope_direction = northness,
+         forest_type = FORTYPCD,
+         age = STDAGE,
+         potention_growth = SITECLCD,
+         live_basal_area = BALIVE,
+         stand_size = STDSZCD
+         )
+write.csv(fia, "fia_model.csv", row.names = FALSE)
+write.csv(fia_model, "fia_trees_model.csv", row.names = FALSE)
+\end{verbatim}
+
+\begin{verbatim}
+data(volcano)
+
+peak_row <- which(volcano == max(volcano), arr.ind = TRUE)[1, "row"]
+#Select the x's and y's
+volc <- data.frame(x = 1:ncol(volcano),
+                   y = volcano[peak_row, ])
+
+x <- seq(1, 58, by = 3)
+y <- volcano[20, x]
+
+
+
+df <- data.frame(x, y)
+
+#Split in half to fit on slide
+df <- data.frame(x1 = x[1:10], y1 = y[1:10], x2 = x[11:20], y2 = y[11:20])
+
+knitr::kable(df, col.names = c("X", "Y", "X", "Y"), format = "latex")
+\end{verbatim}
+\end{frame}
+
+\end{document}
