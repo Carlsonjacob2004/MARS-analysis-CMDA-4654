@@ -29,20 +29,20 @@ knitr::knit_hooks$set(chunk = function(x, options) {
 
 ```
 
-## Simple Dataset
+## Linear regression on a small scale
 
 \begin{columns}[T]
 
 \begin{column}{0.5\textwidth}
 
-We have a simple "volcano" dataset that has 20 elevation measurements that we got from R. 
+We will use the simple R "volcano" dataset and look at 20 elevation measurements. 
 
-**Variables:**
+Variables:
 
-- **X (Predictor):** Grid position along mountain
-- **Y (Response):** Elevation in meters
+**X**: Grid position along mountain
+**Y**: Elevation in meters
 
-We are trying to predict elevation using the position
+The goal is to predict elevation using the grid position
 
 \end{column}
 
@@ -66,18 +66,18 @@ y <- volcano[20, x]
 df <- data.frame(x, y)
 
 #Split in half to fit on slide
-df <- data.frame(x1 = x[1:10], y1 = y[1:10], x2 = x[11:20], y2 = y[11:20])
+df_half <- data.frame(x1 = x[1:10], y1 = y[1:10], x2 = x[11:20], y2 = y[11:20])
 
-knitr::kable(df, col.names = c("X", "Y", "X", "Y"), format = "latex")
+knitr::kable(df_half, col.names = c("X", "Y", "X", "Y"), format = "latex")
 ```
 
 \end{column}
 
 \end{columns}
 
-## The Problem with Linear Regression
+## The Problem With Linear Regression
 
-Linear regression models the relationship between a predictor and a response using a straight line.
+**Limitation:** It models the relationship between a predictor and a response using a straight line. There is an underlying assumption there is a constant slope across the data.
 
 $$
 \hat{Y} = \beta_0 + \beta_1 x
@@ -85,58 +85,48 @@ $$
 
 Where:
 
-- $\hat{y}$ = Predicted response (elevation)
-- $\beta_0$ = Intercept
-- $\beta_1$ = Slope
-- $x$ = Predictor (grid position)
-
-**Limitation** Linear regression assumes a constant slope across all the data
+- $\hat{y}$ = Predicted Elevation
+- $\hat{beta_0}$ = Estimated Intercept
+- $\hat{beta_1}$ = Estimated Slope
+- $x$ = Grid Position
 
 
-
-## When Data Isn't Linear
-
-Let's visualize our volcano elevation data.
+## Non-Linear Data
 
 ```{r, echo=FALSE, out.width = "50%", fig.align="center"}
-plot(x, y, pch = 19, type = "b", xlab = "Grid Position", ylab = "Elevation (meters)", main = "Volcano Elevation")
+library(ggplot2)
+df <- data.frame(x, y)
+fit <- lm(y ~ x, data = df_half)
+# ggplot
+ggplot(df, aes(x = x, y = y)) +
+  geom_point(size = 2, shape = 19) +
+  geom_line() +
+  geom_abline(
+    intercept = coef(fit)[1],
+    slope = coef(fit)[2],
+    color = "blue",
+    linewidth = 1
+  ) +
+  labs(
+    title = "Volcano Elevation & Grid Position",
+    x = "Grid Position",
+    y = "Elevation (meters)"
+  ) +
+  theme_minimal()
 ```
 
-**Observation:** Elevation first increases, peaks, and then decreases
+It's clear that a straight line is not the best possible fit for this data
 
-A straight line does not accurately capture this
-
-## Fitting a Linear Regression
-
-```{r, echo=FALSE, out.width = "50%", fig.align="center"}
-model <- lm(y ~ x)
-
-plot(x, y, pch = 19, type = "b", xlab = "Grid Position", ylab = "Elevation (meters)", main = "Volcano Elevation")
-
-abline(model, col = "red", lwd = 2)
-```
-
-**Observe:** The fitted regression line is nearly horizontal even though our data clearly increases and then decreases.
 
 ## Why Does Linear Regression Fail?
 
-Linear Regression assumes a constant slope across all values of X.
+**In the volcano dataset:**
 
-$$
-\hat{Y} = \beta_0 + \beta_1 x
-$$
+- Elevation initially increases, peaks, then decreases sharply
+- Linear regression only estimates one slope for this relationship
+- Both trends get cancelled out, leaving us with a single horizontal line
 
-**In our volcano dataset:**
-
-- Elevation initially increases
-- It reaches a peak
-- It decreases
-- Linear regression only estimates one slope for the whole dataset
-- Both trends just get cancelled out, and leave us with a single horizontal line
-
-**Conclusion** A single line cannot capture a relationship that changes direction.
-
-
+**Conclusion:** We need a technique or quadratic terms to account for the curvature
 
 ## Introducing MARS 
 
