@@ -13,11 +13,14 @@ output:
 header-includes:
 - \definecolor{VTmaroon}{HTML}{861F41}
 - \usecolortheme[named=VTmaroon]{structure}
+- \usepackage{booktabs}
+- \usepackage{graphicx}
 ---
 
 ```{r setup, include=FALSE}
 library(knitr)
 library(earth)
+library(dplyr)
 knitr::opts_chunk$set(echo = FALSE)
 
 def.chunk.hook  <- knitr::knit_hooks$get("chunk")
@@ -151,6 +154,31 @@ Unlike ordinary linear regression, MARS:
 
 - **Controls overfitting:** Because we use backwards pruning and Generalized Cross Validation (GCV), we can cut back on overly complex models
 
+## Earth Package 
+
+\centering
+\footnotesize
+\begin{tabular}{lll}
+\toprule
+Argument & Default & Effect \\
+\midrule
+\texttt{degree}   & 1            & Max interaction order (1 = additive, 2 = two-way) \\
+\texttt{penalty}  & 2 or 3       & GCV cost per knot; higher $\Rightarrow$ fewer knots \\
+\texttt{pmethod}  & \texttt{"backward"} & Pruning method (\texttt{"none"}, \texttt{"exhaustive"}, \texttt{"cv"}, \dots) \\
+\texttt{nk}       & $\min(200, \max(20, 2p)) + 1$ & Max terms in forward pass ($p$ = no.\ of predictors) \\
+\texttt{nfold}    & 0            & Number of CV folds (0 = no cross-validation) \\
+\texttt{ncross}   & 1            & Times CV is repeated with new folds \\
+\texttt{stratify} & \texttt{TRUE} & Balance response values across folds \\
+\texttt{trace}    & 0            & Console output (1 = overview, 2 = forward, 3 = pruning) \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+\small
+\textbf{Install:} \texttt{install.packages("earth")} \quad
+\textbf{Dependencies:} \texttt{earth} $\rightarrow$ \texttt{Formula}, \texttt{plotmo} $\rightarrow$ \texttt{plotrix}
+\scriptsize Source: `earth` documentation (Milborrow, 2026). \normalsize
+
 ## What is a Knot?
 
 A **knot** is a point where the relationship between X and Y changes the slope.
@@ -180,12 +208,13 @@ MARS uses **hinge functions** to model the slopes within each section divided by
 Two hinge functions are created around a knot $t$:
 
 $$
-h_1(x) = \max(0, t-x)
+h_1(x) = \max(0,\, t-x) = (t-x)_+
 $$
 
 $$
-h_2(x) = \max(0, x-t)
+h_2(x) = \max(0,\, x-t) = (x-t)_+
 $$
+
 Where:
 
 - $x$ = Predictor Value
@@ -213,6 +242,7 @@ $$
 - **Right of the knot:** The model has another single linear relationship
 
 - **At the knot:** We can see where the 2 pieces combine to maintain continuity
+
 ## Visualizing Hinge Functions
 
 ```{r, hinge, echo=FALSE, fig.width = 9, fig.height=4, fig.show='hold', out.width = "90%", fig.align="center"}
@@ -241,15 +271,18 @@ abline(v = knot, col = "red")
 
 MARS combines multiple hinge functions into one to model the relationship between X and Y
 
+$$
+\hat{y} = \beta_0 + \beta_1(t-x)_+ + \beta_2(x-t)_+
+$$
+
+By combining these functions, we can model the separate slopes on each side of every knot while keeping the prediction line continuous.
+
+MARS can also model interactions between predictors by multiplying hinge functions:
 
 $$
-\hat{y} = \beta_0 + \beta_1\max(0,t-x) + \beta_2\max(0,x-t)
+B_m(X_1, X_2) = (X_1 - t_1)_+ \cdot (t_2 - X_2)_+
 $$
-
-
-By combining these functions, we can model the separate slopes on each side of every knot while keeping the prediction line continuous
-
-
+MARS can also model interactions between predictors.
 
 
 ## Polynomial Regression
@@ -261,6 +294,7 @@ Quadratic Model Formula:
 $$
 \hat{y} = \beta_0 + \beta_1x + \beta_2x^2
 $$
+
 - **Linear Regression:** Fits a single line through the data
 
 - **Polynomial Regression:** Fits a curve using higher degree terms
@@ -360,6 +394,7 @@ knitr::kable(results, format = "latex")
 
 - **Build overfitted model:** This continues until a maximum number of terms is reached or RSS stops improving, deliberately overfitting so the backward pass can prune
 
+\scriptsize Based on Jin (2024) and Wikipedia contributors (2026). \normalsize
 
 ## Finding the Best Knot 
 x and t are the observed values of the data
@@ -371,7 +406,7 @@ $$
 Build the pairs:
 
 $$
-h_1(x) = \max(0,\, t - x), \qquad h_2(x) = \max(0,\, x - t)
+h_1(x) = (t - x)_+, \qquad h_2(x) = (x - t)_+
 $$
 
 $$
@@ -467,6 +502,7 @@ show_fit(over, "Overfit", "red")
 
 - **Pruned model:** MARS computes the GCV of the saved model at each size and selects the one with the lowest GCV
 
+\scriptsize Based on Jin (2024) and Wikipedia contributors (2026). \normalsize
 
 ## Backwards Pruning Cont.
 
@@ -493,23 +529,22 @@ $$
 ## Generalized Cross-Validation (GCV)
 
 $$
-\mathrm{GCV}(M) = \frac{\mathrm{RSS}(M)}{n\left(1 - \frac{C(M)}{n}\right)^2},
+\mathrm{GCV}(M) = \frac{\mathrm{RSS}(M)}{N\left(1 - \frac{C(M)}{N}\right)^2},
 \qquad
-C(M) = M + d\,K
+C(M) = M + c\,K
 $$
 \noindent where
 \begin{itemize}
-  \item $n$ is the number of observations,
-  \item $M$ is the number of terms (coefficients) in the model, including the intercept,
-  \item $K$ is the number of distinct knots in the model,
-  \item $d$ is the penalty per knot, typically $d = 2$ for additive models and $d = 3$ when interactions are allowed,
-  \item $\mathrm{RSS}(M) = \sum_{i=1}^{n}\left(y_i - \hat{f}_M(x_i)\right)^2$ is the residual sum of squares,
-  \item $\hat{f}_M(x) = \beta_0 + \sum_{m=1}^{M-1} \beta_m B_m(x)$ is the fitted MARS model, where each basis function $B_m(x)$ is a hinge function or a product of hinge functions,
-  \item $C(M) = M + dK$ is the effective number of parameters.
+  \item $N$ is the number of observations,
+  \item $M$ is the number of terms in the model, including the intercept,
+  \item $K$ is the number of knots in the model,
+  \item $c$ is the penalty per knot, typically $c = 2$ for additive models and $c = 3$ when interactions are allowed,
+  \item $\mathrm{RSS}(M) = \sum_{i=1}^{N}\left(y_i - \hat{f}_M(x_i)\right)^2$ is the residual sum of squares,
+  \item $\hat{f}_M(x) = \beta_0 + \sum_{m=1}^{M-1} \beta_m B_m(x)$, where each $B_m(x)$ is a hinge function or a product of hinge functions,
+  \item $C(M)$ is the effective number of parameters.
 \end{itemize}
 
-
-
+\scriptsize Formula adapted from Jin (2024); default penalty values from the `earth` documentation (Milborrow, 2026). \normalsize
 
 ## How GCV finds the optimal model size
 
@@ -542,8 +577,6 @@ legend("topright",
 
 ```{r gcv_optimal_size-plot, ref.label="gcv_optimal_size", echo=FALSE, message=FALSE, warning=FALSE, fig.width=9, fig.height=5, out.width="100%"}
 ```
-
-
 
 ## GCV versus K-Fold Cross-Validation
 
@@ -578,11 +611,11 @@ Let $n$ be the number of observations, $p$ be the number of predictors,
 and $M$ maximum number of basis functions. 
 
 No interactions: $O(Mnp)$
+
 Interactions: $O(M^{2}np)$
 
 \begin{itemize}
-\item Forward Selection: Cost increases as more predictors *p* and interactions *M*
-are introduced
+\item Forward Selection: Cost increases as more predictors $p$ and interactions $M$
 \item Backward Pruning: Canditae search remains at $O(M^2)$ since it operates on
 existing basis functions
 \end{itemize}
@@ -593,11 +626,40 @@ We introduce USDA Tree Dataset
 
 The dataset was constructed by combing five datasets including `VA_PLOT.csv`, `VA_COND.csv` and `VA_TREE.csv`
 
-Observations: Individual trees
-Response: Tree height
-Tree characteristics, forest conditions, and geographic characteristics
+- **Observations:** 99,661 individual trees
+- **Response:** Tree height
+- **Predictors:** 25 tree characteristics, forest conditions, and geographic characteristics
 
-**Objective:** We use MARS to select candidate predictors and their hinge functions
+**Objective:** We use MARS to select candidate predictors and their 'earth' documentationctions
+
+## Our Real World Dataset (Cont.)
+```{r, echo = FALSE}
+
+var_types_left <- data.frame(
+  variable = c("tree_height", "diameter", "tree_height_to_crown",
+               "light_position_to_neighbors", "Species", "Group_Code",
+               "TREECLCD", "damage_type", "elevation", "latitude"),
+  type = c("Response", "Numerical", "Numerical", "Categorical", "Categorical",
+           "Categorical", "Categorical", "Categorical", "Numerical", "Numerical"),
+  relationship = c("—", "Nonlinear", "Linear", "Linear", "Linear",
+                   "Linear", "Linear", "Linear", "Linear", "Linear")
+)
+
+var_types_right <- data.frame(
+  variable = c("longitude", "year_measured", "SLOPE", "Slope_direction",
+               "PHYSCLCD", "forest_type", "age", "potential_growth",
+               "live_basal_area", "stand_size"),
+  type = c("Numerical", "Numerical", "Numerical", "Numerical", "Categorical",
+           "Categorical", "Numerical", "Categorical", "Numerical", "Categorical"),
+  relationship = c("Linear", "Linear", "Linear", "Linear", "Linear",
+                   "Linear", "Nonlinear", "Linear", "Nonlinear", "Linear")
+)
+knitr::kables(list(knitr::kable(var_types_left), knitr::kable(var_types_right)))
+fia <- read.csv("./Data/fia_model.csv")
+
+```
+
+\scriptsize Source: USDA Forest Service, FIA DataMart (2026); variable codes from the FIADB User Guide v9.4. Data: https://drive.google.com/file/d/1MkaMlEZeu3SuiG6SBefnijzScbIKsDyD/view \normalsize
 
 ## Research Question 
 
@@ -605,34 +667,49 @@ Can MARS accurately predict tree height using tree and environmental characteris
 
 ## Data Preparation
 
-```{r}
-library(earth)
+```{r, echo = FALSE, message = FALSE, warning = FALSE}
 library(dplyr)
-
 fia <- read.csv("./Data/fia_model.csv")
 ```
 
-\begin{itemize}
-\item 
-\end{itemize}
+## Variable Types
+
+```{r, echo = FALSE}
+var_types_left <- data.frame(
+  variable = c("tree_height", "diameter", "tree_height_to_crown",
+               "light_position_to_neighbors", "Species", "Group_Code",
+               "TREECLCD", "damage_type", "elevation", "latitude"),
+  type = c("Response", "Numerical", "Numerical", "Categorical", "Categorical",
+           "Categorical", "Categorical", "Categorical", "Numerical", "Numerical"),
+  relationship = c("—", "Nonlinear", "Linear", "Linear", "Linear",
+                   "Linear", "Linear", "Linear", "Linear", "Linear")
+)
+
+var_types_right <- data.frame(
+  variable = c("longitude", "year_measured", "SLOPE", "Slope_direction",
+               "PHYSCLCD", "forest_type", "age", "potential_growth",
+               "live_basal_area", "stand_size"),
+  type = c("Numerical", "Numerical", "Numerical", "Numerical", "Categorical",
+           "Categorical", "Numerical", "Categorical", "Numerical", "Categorical"),
+  relationship = c("Linear", "Linear", "Linear", "Linear", "Linear",
+                   "Linear", "Nonlinear", "Linear", "Nonlinear", "Linear")
+)
+
+knitr::kables(list(knitr::kable(var_types_left), knitr::kable(var_types_right)))
+```
 
 ## Exploratory Data Analysis
 
 Create a pair scatterplot of distributions to show evidence of non-linearity within the variables
 
-## Train/Test Strategy
+## MARS Implementation
 
-```{r}
-#seed(4654)
+```{r, echo = FALSE}
+set.seed(4654)
 idx   <- sample(nrow(fia), 0.8 * nrow(fia))
 train <- fia[idx, ]
 test  <- fia[-idx, ]
-
 ```
-
-show splits and strategy
-
-## MARS Implementation
 
 ```{r}
 mars_gcv <- earth(
@@ -645,7 +722,6 @@ mars_gcv <- earth(
 )
 
 summary(mars_gcv)
-
 ```
 
 ## MARS Results
@@ -653,6 +729,7 @@ summary(mars_gcv)
 Show the selected knots, important variables, fitted relationships, and domain specific interpretation
 
 ## MARS vs. Baseline Regression
+
 Compare the performance
 
 ## Limitations of MARS
@@ -665,5 +742,43 @@ Show the conclusion
 
 ## References
 
+\scriptsize
 
+- Jin, Y. (2024, June 2). *Understanding multivariate adaptive regression splines (MARS) through a case study*. https://jinyutong03.github.io/MARS.pdf
+- Milborrow, S. (2026). *earth: Multivariate Adaptive Regression Splines* (R package version 5.3.6). https://CRAN.R-project.org/package=earth
+- R Core Team. (2026). *R: A Language and Environment for Statistical Computing*. R Foundation for Statistical Computing. Datasets: `volcano`, `airquality`.
+- USDA Forest Service, Forest Inventory and Analysis Program. (2026). *FIA DataMart: Virginia TREE, PLOT, and COND tables*. Retrieved November 16, 2026, from https://apps.fs.usda.gov/fia/datamart/datamart.html
+- USDA Forest Service. (2025). *The Forest Inventory and Analysis Database: Database description and user guide* (Version 9.4). https://research.fs.usda.gov/sites/default/files/2025-08/wo-v9-4_Aug2025_UG_FIADB_database_description_NFI.pdf
+- Wikipedia contributors. (2026). Multivariate adaptive regression spline. *Wikipedia*. Retrieved November 29, 2026, from https://en.wikipedia.org/wiki/Multivariate_adaptive_regression_spline
+
+\normalsize
+
+## Appendix
+
+```
+library(dplyr)
+
+var_types_left <- data.frame(
+  variable = c("tree_height", "diameter", "tree_height_to_crown",
+               "light_position_to_neighbors", "Species", "Group_Code",
+               "TREECLCD", "damage_type", "elevation", "latitude"),
+  type = c("Response", "Numerical", "Numerical", "Categorical", "Categorical",
+           "Categorical", "Categorical", "Categorical", "Numerical", "Numerical"),
+  relationship = c("—", "Nonlinear", "Linear", "Linear", "Linear",
+                   "Linear", "Linear", "Linear", "Linear", "Linear")
+)
+
+var_types_right <- data.frame(
+  variable = c("longitude", "year_measured", "SLOPE", "Slope_direction",
+               "PHYSCLCD", "forest_type", "age", "potential_growth",
+               "live_basal_area", "stand_size"),
+  type = c("Numerical", "Numerical", "Numerical", "Numerical", "Categorical",
+           "Categorical", "Numerical", "Categorical", "Numerical", "Categorical"),
+  relationship = c("Linear", "Linear", "Linear", "Linear", "Linear",
+                   "Linear", "Nonlinear", "Linear", "Nonlinear", "Linear")
+)
+knitr::kables(list(knitr::kable(var_types_left), knitr::kable(var_types_right)))
+fia <- read.csv("./Data/fia_model.csv")
+
+```
 
