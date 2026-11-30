@@ -1,6 +1,6 @@
 ---
 title: "Multivariate Adaptive Regression Splines Lecture"
-author: "Artem Belikin, Gabe Haey, Liam Murphy, Jacob Carlson, Rijul Tandon"
+author: "Artem Belikin, Gabe Haley, Liam Murphy, Jacob Carlson, Rijul Tandon"
 date: "2026-11-30"
 fontsize: 9pt
 classoption: "aspectratio=169"
